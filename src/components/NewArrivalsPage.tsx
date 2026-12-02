@@ -105,6 +105,7 @@ export function NewArrivalsPage({
                     blur={effectiveBlur}
                     ageVerified={ageVerified}
                     themeAssets={themeAssets}
+                    christmasOverlay={activeThemeId === "christmas"}
                   />
                 ))}
               </div>
@@ -125,6 +126,7 @@ export function NewArrivalsPage({
                     blur={effectiveBlur}
                     ageVerified={ageVerified}
                     themeAssets={themeAssets}
+                    christmasOverlay={activeThemeId === "christmas"}
                   />
                 ))}
               </div>

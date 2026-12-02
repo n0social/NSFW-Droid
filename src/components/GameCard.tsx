@@ -11,6 +11,8 @@ import { ThemeAssetImage } from "@/components/theme/ThemeAssetImage";
 import { displayListingTitle, listingCoverImageAlt } from "@/lib/listing-display";
 import { OutboundPlayLink } from "@/components/OutboundPlayLink";
 import { listingHasAffiliateLink } from "@/lib/outbound-link";
+import { listingLooksOnSale } from "@/lib/listing-sale-hint";
+import { ChristmasSaleOrnament } from "@/components/theme/ChristmasSiteOverlay";
 
 const gradients = [
   "linear-gradient(145deg, #4a1d6a 0%, #C026D3 45%, #14061C 100%)",
@@ -28,6 +30,8 @@ type Props = {
   /** When false, the card is behind the age gate and must not record an impression. */
   ageVerified?: boolean;
   themeAssets?: ThemeDecorFiles | null;
+  /** December overlay: ornaments on sale listings only. */
+  christmasOverlay?: boolean;
 };
 
 function platformLabel(game: Listing) {
@@ -54,6 +58,7 @@ export function GameCard({
   blur,
   ageVerified = false,
   themeAssets,
+  christmasOverlay = false,
 }: Props) {
   const w =
     layout === "grid"
@@ -109,12 +114,16 @@ export function GameCard({
   const showFavoriteControl = Boolean(user);
   const displayTitle = displayListingTitle(game.title);
   const showAffiliateDisclosure = listingHasAffiliateLink(game);
+  const showSaleOrnament = christmasOverlay && listingLooksOnSale(game);
 
   return (
     <div
       ref={cardRef}
-      className={`${w} ${layout === "rail" ? "shrink-0 snap-start" : ""} overflow-hidden rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] bg-[#241033] relative`}
+      className={`${w} ${layout === "rail" ? "shrink-0 snap-start" : ""} overflow-visible rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] bg-[#241033] relative`}
     >
+      {showSaleOrnament && (
+        <ChristmasSaleOrnament className="absolute -right-3 -top-6 z-30 h-14 w-10 sm:h-16 sm:w-12" />
+      )}
       {showFavoriteControl && (
         <button
           type="button"

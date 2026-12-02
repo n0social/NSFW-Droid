@@ -259,6 +259,7 @@ export function BrowseCatalog({
                     blur={effectiveBlur}
                     ageVerified={ageVerified}
                     themeAssets={themeAssets}
+                    christmasOverlay={activeThemeId === "christmas"}
                   />
                 ))}
               </div>

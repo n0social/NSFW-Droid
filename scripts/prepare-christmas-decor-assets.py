@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strip checkerboard / light backgrounds from owner decor uploads → PNG in public/."""
+"""Owner Christmas decor → transparent PNGs (snow tree, ornaments, snow floor tile)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -10,26 +10,10 @@ WORKSPACE = Path(__file__).resolve().parents[1]
 ASSET_IN = Path("/home/ubuntu/.cursor/projects/workspace/assets")
 OUT = WORKSPACE / "public/themes/christmas/decor"
 
-# id -> source filename under ASSET_IN
 SINGLE_EXPORTS: dict[str, str] = {
     "snow-tree": "5b7288e1-dd03-439a-86f6-2b78f979253b.jpg",
     "ornaments-hanging": "1b0b6964-00fb-48a4-ae05-86dd25857ef0.jpg",
-    "mistletoe-sprig": "e691b78c-c4be-4982-a862-ffd8e0e77da9.jpg",
 }
-
-COLLAGE_GRID_3X3 = ("2bddec4b-584d-44b3-a152-0aeafe308f8e.jpg", [
-    "icon-gingerbread",
-    "icon-holly",
-    "icon-candy-cane",
-    "icon-bells",
-    "icon-bauble",
-    "icon-tree",
-    "icon-stocking",
-    "icon-gift-tag",
-    "icon-snowman",
-])
-
-COLLAGE_REALISTIC = "73f6d857-ff06-4fd0-b851-7d28f30e83ef.jpg"
 
 
 def is_bg(r: int, g: int, b: int) -> bool:
@@ -68,20 +52,14 @@ def main() -> None:
             continue
         save_png(strip_bg(Image.open(path)), OUT / f"{name}.png")
 
-    grid_file, grid_names = COLLAGE_GRID_3X3
-    grid_path = ASSET_IN / grid_file
-    if grid_path.exists():
-        grid = strip_bg(Image.open(grid_path))
-        w, h = grid.size
-        cw, ch = w // 3, h // 3
-        for i, label in enumerate(grid_names):
-            row, col = divmod(i, 3)
-            crop = grid.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch))
-            save_png(crop, OUT / f"{label}.png")
-
-    collage = ASSET_IN / COLLAGE_REALISTIC
-    if collage.exists():
-        save_png(strip_bg(Image.open(collage)), OUT / "collage-garland-sheet.png")
+    snow_tree_path = OUT / "snow-tree.png"
+    if snow_tree_path.exists():
+        tree = Image.open(snow_tree_path)
+        w, h = tree.size
+        y0 = int(h * 0.82)
+        floor = tree.crop((0, y0, w, h))
+        floor = floor.resize((max(w, 512), max(64, floor.height * 3)), Image.Resampling.LANCZOS)
+        save_png(floor, OUT / "snow-floor.png")
 
     print("done →", OUT)
 
