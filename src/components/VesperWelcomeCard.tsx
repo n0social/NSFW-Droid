@@ -10,6 +10,10 @@ import {
 
 const STORAGE_KEY = VESPER_WELCOME_STORAGE_KEY;
 
+/** Source art is 384×512; welcome used ~300–360px wide — elf is the same slot, ~12% narrower. */
+const VESPER_WELCOME_DISPLAY_W = 384;
+const VESPER_WELCOME_DISPLAY_H = 512;
+
 const CONFETTI_PIECES: {
   left: string;
   top: string;
@@ -161,7 +165,7 @@ export function VesperWelcomeCard({ ageVerified }: Props) {
             aria-hidden
           />
 
-          <div className="relative z-10 overflow-hidden rounded-[14px] bg-[linear-gradient(160deg,#2d1b4e_0%,#241033_45%,#1a0a28_100%)] px-5 pt-6 pb-44 text-left sm:px-7 sm:pt-8 sm:pb-48">
+          <div className="relative z-10 overflow-hidden rounded-[14px] bg-[linear-gradient(160deg,#2d1b4e_0%,#241033_45%,#1a0a28_100%)] px-5 py-6 text-left sm:px-7 sm:py-8">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-full border border-[#FF4D8D]/60 bg-[#FF4D8D]/15 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-[#FFF1F7]">
                 18+
@@ -191,33 +195,33 @@ export function VesperWelcomeCard({ ageVerified }: Props) {
               Cover art is clear by default — turn on blur anytime in Settings if you want it.
             </p>
 
+            <figure
+              className="pointer-events-none relative mx-auto mt-5 w-[min(72vw,264px)] sm:mt-6 sm:w-[min(100%,300px)]"
+              aria-hidden
+            >
+              <div
+                className="pointer-events-none absolute inset-x-4 bottom-0 h-14 rounded-full bg-[#C026D3]/25 blur-2xl"
+                aria-hidden
+              />
+              <Image
+                src={VESPER_WELCOME_CUTOUT_SRC}
+                alt=""
+                width={VESPER_WELCOME_DISPLAY_W}
+                height={VESPER_WELCOME_DISPLAY_H}
+                className="relative mx-auto w-full max-w-none object-contain object-bottom drop-shadow-[0_12px_40px_rgba(192,38,211,0.35)]"
+                sizes="(max-width: 640px) 264px, 300px"
+                priority
+              />
+            </figure>
+
             <button
               type="button"
               onClick={dismiss}
-              className="relative z-20 mt-6 min-h-[48px] w-full rounded-full border border-[#FF4D8D]/40 bg-[linear-gradient(90deg,#C026D3_0%,#FF4D8D_100%)] px-8 py-3 text-sm font-black text-[#FFF1F7] shadow-[0_8px_24px_rgba(192,38,211,0.45)] transition-transform active:scale-[0.98]"
+              className="relative z-20 mt-5 min-h-[48px] w-full rounded-full border border-[#FF4D8D]/40 bg-[linear-gradient(90deg,#C026D3_0%,#FF4D8D_100%)] px-8 py-3 text-sm font-black text-[#FFF1F7] shadow-[0_8px_24px_rgba(192,38,211,0.45)] transition-transform active:scale-[0.98] sm:mt-6 sm:w-auto sm:px-10"
             >
               Let&apos;s party — start browsing
             </button>
           </div>
-
-          <figure
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] flex justify-center"
-            aria-hidden
-          >
-            <div
-              className="absolute inset-x-6 bottom-1 h-12 rounded-full bg-[#C026D3]/25 blur-2xl"
-              aria-hidden
-            />
-            <Image
-              src={VESPER_WELCOME_CUTOUT_SRC}
-              alt=""
-              width={384}
-              height={512}
-              className="relative -mb-1 h-[10.5rem] w-auto max-w-[88%] object-contain object-bottom drop-shadow-[0_12px_40px_rgba(192,38,211,0.35)] sm:h-[12.5rem]"
-              sizes="(max-width: 640px) 280px, 384px"
-              priority
-            />
-          </figure>
         </div>
       </article>
     </div>
