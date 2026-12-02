@@ -2,7 +2,7 @@
 /** CLI: visitor admin dashboard metrics (production — run via catalog-maintenance on droplet). */
 import { getAdminDashboardSnapshot } from "@/lib/admin-dashboard";
 
-const audience = process.argv.includes("--all") ? "all" : "visitor";
+const audience = process.argv.includes("--all") ? "all" : "visitors";
 const snapshot = await getAdminDashboardSnapshot(audience);
 
 const summary = {
