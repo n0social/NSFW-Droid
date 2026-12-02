@@ -28,6 +28,9 @@ fi
 
 cd "$ROOT_DIR"
 
+echo "Installing dependencies (full tree for build)..."
+npm ci
+
 echo "Building Next.js app with production NEXT_PUBLIC_* from droplet..."
 # shellcheck source=cloud-agent-load-droplet-public-env.sh
 source "${SCRIPT_DIR}/cloud-agent-load-droplet-public-env.sh"
