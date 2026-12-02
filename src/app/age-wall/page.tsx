@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AgeGate } from "@/components/AgeGate";
+import { resolveThemeForRequest } from "@/lib/themes/preferences";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -7,10 +8,12 @@ export const metadata: Metadata = {
 };
 
 /** Shown in place of the catalog until the in-house age gate sets age_verified. */
-export default function AgeWallPage() {
+export default async function AgeWallPage() {
+  const { active } = await resolveThemeForRequest();
+
   return (
     <main className="min-h-screen bg-[#14061C]">
-      <AgeGate open />
+      <AgeGate open themeId={active.id} />
     </main>
   );
 }

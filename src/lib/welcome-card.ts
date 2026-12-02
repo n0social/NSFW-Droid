@@ -6,5 +6,5 @@ export function isChristmasWelcomeTheme(themeId: string | null | undefined): boo
   return themeId === "christmas";
 }
 
-/** Stand-in cutout until mascot art lands (`data/mascot/vesper/vesper-elf-cutout.png`). */
-export const VESPER_CHRISTMAS_CUTOUT_SRC = "/mascot/vesper/vesper-chipper-cutout.png";
+/** Elf pose cutout for December welcome (replace PNG when elf costume art ships). */
+export const VESPER_CHRISTMAS_CUTOUT_SRC = "/mascot/vesper/vesper-elf-cutout.png";

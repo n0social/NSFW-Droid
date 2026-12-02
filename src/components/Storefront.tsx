@@ -89,7 +89,7 @@ export function Storefront({
 
   return (
     <>
-      <AgeGate open={!ageVerified} />
+      <AgeGate open={!ageVerified} themeId={activeThemeId} />
       <VesperWelcomeCard ageVerified={ageVerified} themeId={activeThemeId} />
       <div className={`relative z-[1] ${!ageVerified ? "pointer-events-none select-none" : ""}`}>
         {layoutDecor.length > 0 && (
