@@ -217,7 +217,7 @@ export function VesperWelcomeCard({ ageVerified }: Props) {
             <button
               type="button"
               onClick={dismiss}
-              className="relative z-20 mt-5 min-h-[48px] w-full rounded-full border border-[#FF4D8D]/40 bg-[linear-gradient(90deg,#C026D3_0%,#FF4D8D_100%)] px-8 py-3 text-sm font-black text-[#FFF1F7] shadow-[0_8px_24px_rgba(192,38,211,0.45)] transition-transform active:scale-[0.98] sm:mt-6 sm:w-auto sm:px-10"
+              className="relative z-20 mx-auto mt-5 block min-h-[48px] w-full max-w-sm rounded-full border border-[#FF4D8D]/40 bg-[linear-gradient(90deg,#C026D3_0%,#FF4D8D_100%)] px-8 py-3 text-center text-sm font-black text-[#FFF1F7] shadow-[0_8px_24px_rgba(192,38,211,0.45)] transition-transform active:scale-[0.98] sm:mt-6 sm:w-auto sm:max-w-none sm:px-10"
             >
               Let&apos;s party — start browsing
             </button>
