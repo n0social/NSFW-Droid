@@ -11,7 +11,6 @@ import { themeToCssVariables } from "@/lib/themes/css-vars";
 import { resolveThemeForRequest } from "@/lib/themes/preferences";
 import { CookieNoticeBar } from "@/components/site/CookieNoticeBar";
 import { MaintenanceNoticeBanner } from "@/components/site/MaintenanceNoticeBanner";
-import { ChristmasSitewideDecor } from "@/components/theme/ChristmasSitewideDecor";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -89,7 +88,6 @@ export default async function RootLayout({
   return (
     <html lang="en" data-theme={active.id} style={themeStyle}>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <ChristmasSitewideDecor enabled={active.id === "christmas"} />
         <MaintenanceNoticeBanner />
         {!useFirebaseAnalytics && <GoogleAnalytics />}
         <FirebaseProvider>

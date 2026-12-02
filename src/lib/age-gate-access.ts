@@ -34,8 +34,7 @@ export function isSearchCrawlerUserAgent(userAgent: string | null | undefined): 
 }
 
 /** Public files under `public/` that must load inside the age gate / welcome UI. */
-/** All static holiday PNG/SVG under public/themes and mascot cutouts. */
-const PUBLIC_ASSET_PREFIXES = ["/mascot/", "/themes/", "/mockups/"] as const;
+const PUBLIC_ASSET_PREFIXES = ["/mascot/", "/themes/"] as const;
 
 export function pathnameSkipsAgeWall(pathname: string): boolean {
   if (EXACT_EXEMPT.has(pathname)) return true;
