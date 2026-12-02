@@ -10,7 +10,7 @@ import {
 
 const STORAGE_KEY = VESPER_WELCOME_STORAGE_KEY;
 
-/** Source art is 384×512; welcome used ~300–360px wide — elf is the same slot, ~12% narrower. */
+/** Source art is 384×512; in-card display is intentionally compact vs old side-column hero. */
 const VESPER_WELCOME_DISPLAY_W = 384;
 const VESPER_WELCOME_DISPLAY_H = 512;
 
@@ -196,7 +196,7 @@ export function VesperWelcomeCard({ ageVerified }: Props) {
             </p>
 
             <figure
-              className="pointer-events-none relative mx-auto mt-5 w-[min(72vw,264px)] sm:mt-6 sm:w-[min(100%,300px)]"
+              className="pointer-events-none relative mx-auto mt-4 w-[min(64vw,200px)] sm:mt-5 sm:w-[min(100%,232px)]"
               aria-hidden
             >
               <div
@@ -209,7 +209,7 @@ export function VesperWelcomeCard({ ageVerified }: Props) {
                 width={VESPER_WELCOME_DISPLAY_W}
                 height={VESPER_WELCOME_DISPLAY_H}
                 className="relative mx-auto w-full max-w-none object-contain object-bottom drop-shadow-[0_12px_40px_rgba(192,38,211,0.35)]"
-                sizes="(max-width: 640px) 264px, 300px"
+                sizes="(max-width: 640px) 200px, 232px"
                 priority
               />
             </figure>
