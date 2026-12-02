@@ -28,6 +28,9 @@ fi
 
 cd "$ROOT_DIR"
 
+echo "Installing dependencies (full tree for build)..."
+npm ci
+
 echo "Building Next.js app with production NEXT_PUBLIC_* from droplet..."
 # shellcheck source=cloud-agent-load-droplet-public-env.sh
 source "${SCRIPT_DIR}/cloud-agent-load-droplet-public-env.sh"
@@ -43,7 +46,7 @@ NM_TAR="/tmp/nsfwdroid-node_modules-${STAMP}.tgz"
 
 tar czf "$SRC_TAR" \
   --exclude=node_modules \
-  --exclude='data/catalog' \
+  --exclude='data' \
   --exclude=.git \
   -C "$ROOT_DIR" .
 
