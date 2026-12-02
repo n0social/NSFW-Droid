@@ -1,5 +1,9 @@
 # Agent instructions (NSFW Droid)
 
+## Model preference (owner)
+
+Use **Composer 2.5** (`composer-2.5`) for implementation turns and Task subagents unless Sky asks otherwise — avoids burning Grok weekly usage.
+
 ## Owner handoff / autonomous ops
 
 **Canonical playbook:** [docs/autonomous-ops.md](docs/autonomous-ops.md) — cron table, required droplet env vars, how ops alerts reach the owner’s email (phone via mail push), and **merge vs deploy** (what is automated on the droplet vs what still needs a human or Cloud Agent).
