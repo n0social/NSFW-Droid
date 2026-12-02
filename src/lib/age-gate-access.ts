@@ -33,8 +33,12 @@ export function isSearchCrawlerUserAgent(userAgent: string | null | undefined): 
   return SEARCH_CRAWLER_UA.test(userAgent);
 }
 
+/** Public files under `public/` that must load inside the age gate / welcome UI. */
+const PUBLIC_ASSET_PREFIXES = ["/mascot/", "/themes/"] as const;
+
 export function pathnameSkipsAgeWall(pathname: string): boolean {
   if (EXACT_EXEMPT.has(pathname)) return true;
+  if (PUBLIC_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
   if (pathname.startsWith("/mockups/")) return true;
   if (pathname.startsWith("/api/newsletter/confirm")) return true;
   if (pathname.startsWith("/api/newsletter/unsubscribe")) return true;

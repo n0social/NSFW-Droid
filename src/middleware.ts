@@ -113,6 +113,6 @@ export const config = {
      * Host canonicalization, admin host split, and selective X-Robots-Tag.
      * Skip static assets and well-known icons (admin pages may still request them).
      */
-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|icons/|apple-icon.png|og-default.png|manifest.webmanifest|robots.txt|sitemap.xml).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|icons/|apple-icon.png|og-default.png|manifest.webmanifest|robots.txt|sitemap.xml|mascot/|themes/).*)",
   ],
 };

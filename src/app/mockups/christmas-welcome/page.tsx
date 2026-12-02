@@ -29,6 +29,16 @@ export default function ChristmasWelcomeMockupPage() {
         >
           Age gate only mockup
         </Link>
+        <p className="mt-6 text-xs text-[#E9D5FF]/60">
+          Saved previews (after deploy):{" "}
+          <a href="/mockups/christmas-welcome-mockup.png" className="underline">
+            welcome png
+          </a>
+          {" · "}
+          <a href="/mockups/christmas-age-gate-mockup.png" className="underline">
+            age gate png
+          </a>
+        </p>
       </div>
     </div>
   );
