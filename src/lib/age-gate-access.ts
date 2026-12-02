@@ -35,6 +35,7 @@ export function isSearchCrawlerUserAgent(userAgent: string | null | undefined): 
 
 export function pathnameSkipsAgeWall(pathname: string): boolean {
   if (EXACT_EXEMPT.has(pathname)) return true;
+  if (pathname.startsWith("/mockups/")) return true;
   if (pathname.startsWith("/api/newsletter/confirm")) return true;
   if (pathname.startsWith("/api/newsletter/unsubscribe")) return true;
   return false;

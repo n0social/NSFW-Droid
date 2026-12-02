@@ -19,6 +19,7 @@ type Props = {
   data: VideosResult;
   themeAssets?: ThemeDecorFiles | null;
   layoutDecor?: ResolvedLayoutDecorItem[];
+  activeThemeId?: string | null;
 };
 
 export function VideosPage({
@@ -28,6 +29,7 @@ export function VideosPage({
   data,
   themeAssets = null,
   layoutDecor = [],
+  activeThemeId = null,
 }: Props) {
   const effectiveBlur = effectiveCoverBlur(ageVerified, blurCovers);
   const anyOk = data.sources.some((s) => s.ok);
@@ -35,7 +37,7 @@ export function VideosPage({
   return (
     <>
       <AgeGate open={!ageVerified} />
-      <VesperWelcomeCard ageVerified={ageVerified} />
+      <VesperWelcomeCard ageVerified={ageVerified} themeId={activeThemeId} />
       <div className={`relative z-[1] ${!ageVerified ? "pointer-events-none select-none" : ""}`}>
         {layoutDecor.length > 0 && <ThemeLayoutDecor items={layoutDecor} />}
         <SiteHeader

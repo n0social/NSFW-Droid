@@ -70,9 +70,46 @@ body {
   animation: vesper-welcome-confetti-drift 2.8s ease-in-out infinite;
 }
 
+@keyframes vesper-welcome-xmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    filter: brightness(0.85);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes vesper-welcome-snow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(4px, -3px, 0);
+    opacity: 1;
+  }
+}
+
+.vesper-welcome-xmas-light {
+  box-shadow: 0 0 8px currentColor;
+  animation: vesper-welcome-xmas-twinkle 1.6s ease-in-out infinite;
+  animation-delay: var(--xmas-light-delay, 0s);
+}
+
+.vesper-welcome-snowflake {
+  animation: vesper-welcome-snow-drift 3.2s ease-in-out infinite;
+  animation-delay: var(--snow-delay, 0s);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vesper-welcome-confetti,
-  .vesper-welcome-megaphone {
+  .vesper-welcome-megaphone,
+  .vesper-welcome-xmas-light,
+  .vesper-welcome-snowflake {
     animation: none;
   }
 }

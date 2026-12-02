@@ -39,6 +39,7 @@ type Props = {
   pageSize?: number;
   hubIntro?: string | null;
   initialPlatform?: string | null;
+  activeThemeId?: string | null;
 };
 
 export function BrowseCatalog({
@@ -60,6 +61,7 @@ export function BrowseCatalog({
   pageSize = BROWSE_PAGE_SIZE,
   hubIntro = null,
   initialPlatform = null,
+  activeThemeId = null,
 }: Props) {
   const router = useRouter();
   const { user } = useAuth();
@@ -160,7 +162,7 @@ export function BrowseCatalog({
   return (
     <>
       <AgeGate open={!ageVerified} />
-      <VesperWelcomeCard ageVerified={ageVerified} />
+      <VesperWelcomeCard ageVerified={ageVerified} themeId={activeThemeId} />
       <div className={`relative z-[1] ${!ageVerified ? "pointer-events-none select-none" : ""}`}>
         {layoutDecor.length > 0 && <ThemeLayoutDecor items={layoutDecor} />}
         <SiteHeader

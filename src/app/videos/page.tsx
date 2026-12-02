@@ -40,6 +40,7 @@ export default async function VideosRoutePage() {
         listingCount={listingCount}
         data={data}
         themeAssets={themeAssets}
+        activeThemeId={active.id}
       />
     </div>
   );

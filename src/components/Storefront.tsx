@@ -35,6 +35,7 @@ type Props = {
   rankingsFromAnalytics?: boolean;
   catalogUnavailable?: boolean;
   featuredHeroSubtitle?: string | null;
+  activeThemeId?: string | null;
 };
 
 function matchesChip(game: Listing, chip: ChipId) {
@@ -58,6 +59,7 @@ export function Storefront({
   themeAssets = null,
   layoutDecor = [],
   featuredHeroSubtitle = null,
+  activeThemeId = null,
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
@@ -88,7 +90,7 @@ export function Storefront({
   return (
     <>
       <AgeGate open={!ageVerified} />
-      <VesperWelcomeCard ageVerified={ageVerified} />
+      <VesperWelcomeCard ageVerified={ageVerified} themeId={activeThemeId} />
       <div className={`relative z-[1] ${!ageVerified ? "pointer-events-none select-none" : ""}`}>
         {layoutDecor.length > 0 && (
           <ThemeLayoutDecor
