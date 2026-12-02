@@ -62,6 +62,8 @@ The sale scan is a different cron (`nsfwdroid-sale-scan`, 10:00 UTC). It does no
 | --- | --- |
 | **systemd** `nsfwdroid.service` | `Restart=always` on crash/OOM; `ExecStartPre` removes stale `postmaster.pid` |
 | **Watchdog** | Stale PGlite lock cleanup + `systemctl restart` before emailing; clears **orphaned** `data/.catalog-maintenance.lock` when the PID is dead or the lock is older than `CATALOG_MAINT_LOCK_MAX_AGE_SEC` (default 2h) so ingest crashes do not leave the site down until manual restart |
+| **Release archive** | After healthy deploy: `archive-deploy-release.sh` → `.release-archives/` under the app dir (src + `.next` + lockfile; retain **3** by default). Pre-replace snapshot when health OK before tarball extract |
+| **Auto-rollback** | Optional (`AUTO_ROLLBACK=1`): after **24h** sustained unhealthy health (watchdog), `rollback-deploy-release.sh previous --ingest` once per outage — see [backups.md](backups.md) |
 
 There is **no GitHub Actions deploy** and **no auto-merge** to production. Merging to `main` updates the repo only until something runs `scripts/cloud-agent-deploy-droplet.sh` (or a human deploy on the droplet).
 
@@ -95,6 +97,9 @@ Without these, scripts **log and skip email**; outages may go unnoticed until yo
 | `ALERT_EMAIL_TRANSPORT` | `sendmail` (droplet Exim default) or `smtp` with `SMTP_*` |
 | `WATCHDOG_RESTART` | `1` (default) — `ensure-nsfwdroid.sh` restarts the app; `0` = alert only |
 | `CADDY_WATCHDOG_RESTART` | `1` (default) — `ensure-caddy.sh` restarts Caddy; `0` = alert only |
+| `AUTO_ROLLBACK` | `0` (default) — set `1` to restore previous release + ingest after sustained outage |
+| `AUTO_ROLLBACK_AFTER_HOURS` | `24` — unhealthy window before auto-rollback |
+| `DEPLOY_RETAIN_RELEASES` | `3` — lightweight release tarballs kept on disk |
 | Local Exim `sendmail` (default) **or** `SMTP_*` with `ALERT_EMAIL_TRANSPORT=smtp` | Delivery — see [deploy-droplet.md § Ops email alerts](deploy-droplet.md#ops-email-alerts) |
 
 Preflight on the droplet (no secrets printed): `./scripts/verify-droplet-ops-env.sh` then `./scripts/ops-alert-email-test.sh`.
@@ -137,6 +142,7 @@ NSFW Droid does **not** send SMS or push notifications directly. All **automated
 | Source | Typical subject / key |
 | --- | --- |
 | `ensure-nsfwdroid.sh` | Watchdog could not restart; recovery incomplete (`watchdog-*`) |
+| `auto-rollback-deploy.sh` | Auto-rollback succeeded or failed (`auto-rollback-*`) |
 | `ensure-caddy.sh` | Caddy inactive; restart failed (`caddy-watchdog-*`) |
 | `weekly-maintenance.sh` | Weekly maintenance started / failed / complete (`weekly-maintenance-*`) |
 | `maintenance-notice.sh` | Optional Tuesday pre-window warning |

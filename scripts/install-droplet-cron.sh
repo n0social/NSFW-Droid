@@ -14,6 +14,10 @@ chmod +x \
   "$APP_DIR/scripts/catalog-maintenance.sh" \
   "$APP_DIR/scripts/catalog-ingest-cron.sh" \
   "$APP_DIR/scripts/ensure-nsfwdroid.sh" \
+  "$APP_DIR/scripts/archive-deploy-release.sh" \
+  "$APP_DIR/scripts/rollback-deploy-release.sh" \
+  "$APP_DIR/scripts/auto-rollback-deploy.sh" \
+  "$APP_DIR/scripts/seed-deploy-release-archive.sh" \
   "$APP_DIR/scripts/ensure-caddy.sh" \
   "$APP_DIR/scripts/verify-droplet-ops-env.sh" \
   "$APP_DIR/scripts/maintenance-notice.sh" \
@@ -57,6 +61,21 @@ touch \
 
 mkdir -p /var/lib/nsfwdroid/alert-dedupe /var/lib/nsfwdroid /var/lock
 chown root:root /var/log/nsfwdroid-*.log 2>/dev/null || true
+
+WRAPPER="${APP_DIR}/deploy/nsfwdroid-deploy-sbin-wrapper.sh"
+if [[ -f "$WRAPPER" ]]; then
+  for name in nsfwdroid-deploy-stop.sh nsfwdroid-deploy-prepare-tarball.sh nsfwdroid-deploy-release.sh; do
+    install -m 755 "$WRAPPER" "/usr/local/sbin/${name}"
+  done
+  echo "synced /usr/local/sbin deploy wrappers"
+fi
+
+if [[ -x "${APP_DIR}/scripts/archive-deploy-release.sh" ]]; then
+  "${APP_DIR}/scripts/archive-deploy-release.sh" --if-healthy || true
+  if [[ -d "${APP_DIR}/.release-archives" ]]; then
+    chown -R www-data:www-data "${APP_DIR}/.release-archives"
+  fi
+fi
 
 echo "Cron jobs:"
 ls -la /etc/cron.d/nsfwdroid-* 2>/dev/null || true

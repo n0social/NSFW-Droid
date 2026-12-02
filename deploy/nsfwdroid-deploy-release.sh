@@ -27,3 +27,13 @@ runuser -u www-data -- env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/b
 systemctl start nsfwdroid
 sleep 3
 curl -sfI http://127.0.0.1:3000/api/health | head -1
+WRAPPER="${APP_DIR}/deploy/nsfwdroid-deploy-sbin-wrapper.sh"
+if [[ -f "$WRAPPER" ]]; then
+  for name in nsfwdroid-deploy-stop.sh nsfwdroid-deploy-prepare-tarball.sh nsfwdroid-deploy-release.sh; do
+    install -m 755 "$WRAPPER" "/usr/local/sbin/${name}"
+  done
+fi
+if [[ -x "${APP_DIR}/scripts/archive-deploy-release.sh" ]]; then
+  "${APP_DIR}/scripts/archive-deploy-release.sh" --if-healthy || true
+  chown -R www-data:www-data "${APP_DIR}/.release-archives" 2>/dev/null || true
+fi

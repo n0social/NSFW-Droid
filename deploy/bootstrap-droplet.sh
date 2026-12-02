@@ -52,6 +52,9 @@ chmod +x "$APP_DIR/scripts/catalog-maintenance.sh" \
   "$APP_DIR/scripts/check-ingest-overdue.sh" \
   "$APP_DIR/scripts/post-ingest-hooks.sh" \
   "$APP_DIR/scripts/ensure-nsfwdroid.sh" \
+  "$APP_DIR/scripts/archive-deploy-release.sh" \
+  "$APP_DIR/scripts/rollback-deploy-release.sh" \
+  "$APP_DIR/scripts/auto-rollback-deploy.sh" \
   "$APP_DIR/scripts/ensure-caddy.sh" \
   "$APP_DIR/scripts/alert-email.sh" \
   "$APP_DIR/scripts/ops-alert-email-test.sh" \

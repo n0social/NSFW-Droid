@@ -23,6 +23,35 @@
 
 DigitalOcean droplet **volume snapshots** are mentioned in [architecture.md](architecture.md) as a future ops item; there is no automated DO backup job in-repo yet.
 
+## Per-deploy release archives (lightweight rollback)
+
+On each **successful** deploy (and **before** replacing a healthy tree), the droplet archives:
+
+`src`, `.next`, `package.json`, `package-lock.json`, `.deploy-commit`, `.deploy-sha`
+
+| Location | Purpose |
+| --- | --- |
+| `/var/www/nsfwdroid/.release-archives/*.tar.gz` | Rotating history (`DEPLOY_RETAIN_RELEASES`, default **3**); override with `NSFWDROID_RELEASE_DIR` |
+| `releases/latest.tar.gz` | Symlink to newest archive |
+| `releases/index.log` | Append-only index |
+
+**Catalog (`data/catalog/`) is not in these archives** — rollback keeps the live catalog, runs `db-migrate.ts`, and optional ingest. For full DB+app snapshots use `backup-site-launch.sh`.
+
+### Manual rollback
+
+On the droplet as **root**:
+
+```bash
+cd /var/www/nsfwdroid
+./scripts/rollback-deploy-release.sh previous           # restore prior healthy commit
+./scripts/rollback-deploy-release.sh previous --ingest  # + catalog-ingest-cron (migrate, ingest, hooks)
+./scripts/rollback-deploy-release.sh <commit-prefix> --dry-run
+```
+
+### Auto-rollback (opt-in)
+
+When `AUTO_ROLLBACK=1` in `/etc/nsfwdroid.env`, the **5‑minute watchdog** tracks sustained outage in `data/.watchdog-outage-since`. After **`AUTO_ROLLBACK_AFTER_HOURS`** (default **24**) of failed health (excluding maintenance locks), it runs `rollback-deploy-release.sh previous --ingest` once per outage and emails the outcome. **Default is off** until you enable it after at least one good deploy has been archived.
+
 ## Create a launch snapshot
 
 On the production droplet (as root):

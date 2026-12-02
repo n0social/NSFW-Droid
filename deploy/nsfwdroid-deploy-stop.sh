@@ -7,4 +7,9 @@ if [[ "$(id -u)" -ne 0 ]]; then
   exit 1
 fi
 
+APP_DIR="${NSFWDROID_APP_DIR:-/var/www/nsfwdroid}"
+if [[ -x "${APP_DIR}/scripts/archive-deploy-release.sh" ]]; then
+  "${APP_DIR}/scripts/archive-deploy-release.sh" --if-healthy --label pre-replace || true
+fi
+
 systemctl stop nsfwdroid || true
