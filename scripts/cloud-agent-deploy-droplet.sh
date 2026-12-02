@@ -79,7 +79,7 @@ tar xzf "\$SRC"
 tar xzf "\$NM"
 rm -f "\$SRC" "\$NM"
 ${REMOTE_FINISH}
-sudo /usr/local/sbin/nsfwdroid-install-droplet-cron.sh 2>/dev/null || true
+sudo /usr/local/sbin/nsfwdroid-install-droplet-cron.sh || echo "warn: install-droplet-cron failed (re-run via sudo on droplet)"
 EOF
 
 echo "Deploy finished. Verify: curl -sI https://www.nsfwdroid.com/api/health"
