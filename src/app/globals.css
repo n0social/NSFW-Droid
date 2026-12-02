@@ -105,29 +105,11 @@ body {
   animation-delay: var(--snow-delay, 0s);
 }
 
-@keyframes christmas-snow-fall-drift {
-  0% {
-    background-position: 0 0, 40px 20px;
-  }
-  100% {
-    background-position: 0 240px, 40px 260px;
-  }
-}
-
-.christmas-snow-fall {
-  background-image: radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.45), transparent),
-    radial-gradient(1.5px 1.5px at 70% 60%, rgba(255, 255, 255, 0.35), transparent);
-  background-size: 120px 120px, 180px 180px;
-  animation: christmas-snow-fall-drift 14s linear infinite;
-  mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 85%, transparent 100%);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .vesper-welcome-confetti,
   .vesper-welcome-megaphone,
   .vesper-welcome-xmas-light,
-  .vesper-welcome-snowflake,
-  .christmas-snow-fall {
+  .vesper-welcome-snowflake {
     animation: none;
   }
 }
