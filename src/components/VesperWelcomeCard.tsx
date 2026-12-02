@@ -3,7 +3,10 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
-import { VESPER_WELCOME_STORAGE_KEY } from "@/lib/welcome-card";
+import {
+  VESPER_WELCOME_CUTOUT_SRC,
+  VESPER_WELCOME_STORAGE_KEY,
+} from "@/lib/welcome-card";
 
 const STORAGE_KEY = VESPER_WELCOME_STORAGE_KEY;
 
@@ -219,7 +222,7 @@ export function VesperWelcomeCard({ ageVerified }: Props) {
             aria-hidden
           />
           <Image
-            src="/mascot/vesper/vesper-heart-bend-cutout.png"
+            src={VESPER_WELCOME_CUTOUT_SRC}
             alt=""
             width={720}
             height={960}
