@@ -14,6 +14,9 @@ chmod +x \
   "$APP_DIR/scripts/catalog-maintenance.sh" \
   "$APP_DIR/scripts/catalog-ingest-cron.sh" \
   "$APP_DIR/scripts/ensure-nsfwdroid.sh" \
+  "$APP_DIR/scripts/archive-deploy-release.sh" \
+  "$APP_DIR/scripts/rollback-deploy-release.sh" \
+  "$APP_DIR/scripts/auto-rollback-deploy.sh" \
   "$APP_DIR/scripts/ensure-caddy.sh" \
   "$APP_DIR/scripts/verify-droplet-ops-env.sh" \
   "$APP_DIR/scripts/maintenance-notice.sh" \

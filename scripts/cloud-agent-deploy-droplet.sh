@@ -69,6 +69,8 @@ fi
 ssh "${HOST_ALIAS}" bash -s <<EOF
 set -euo pipefail
 cd "${REMOTE_ROOT}"
+chmod +x scripts/archive-deploy-release.sh 2>/dev/null || true
+./scripts/archive-deploy-release.sh --if-healthy --label pre-replace 2>/dev/null || true
 ${REMOTE_PREPARE}
 ${REMOTE_STOP}
 SRC="${REMOTE_UPLOAD_DIR}/$(basename "$SRC_TAR")"
@@ -77,6 +79,8 @@ tar xzf "\$SRC"
 tar xzf "\$NM"
 rm -f "\$SRC" "\$NM"
 ${REMOTE_FINISH}
+chmod +x scripts/archive-deploy-release.sh 2>/dev/null || true
+./scripts/archive-deploy-release.sh --if-healthy || true
 EOF
 
 echo "Deploy finished. Verify: curl -sI https://www.nsfwdroid.com/api/health"

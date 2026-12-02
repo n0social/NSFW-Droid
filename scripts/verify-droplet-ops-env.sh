@@ -40,6 +40,9 @@ fi
 
 echo "info: WATCHDOG_RESTART=${WATCHDOG_RESTART:-1}"
 echo "info: CADDY_WATCHDOG_RESTART=${CADDY_WATCHDOG_RESTART:-1}"
+echo "info: AUTO_ROLLBACK=${AUTO_ROLLBACK:-0}"
+echo "info: AUTO_ROLLBACK_AFTER_HOURS=${AUTO_ROLLBACK_AFTER_HOURS:-24}"
+echo "info: DEPLOY_RETAIN_RELEASES=${DEPLOY_RETAIN_RELEASES:-3}"
 
 if [[ "$fail" -ne 0 ]]; then
   echo "Fix $ENV_FILE then run: ./scripts/ops-alert-email-test.sh" >&2

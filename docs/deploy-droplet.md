@@ -348,6 +348,18 @@ The watchdog uses `scripts/ops-health-probe.sh` so **`status: degraded`** respon
 
 Weekly maintenance sets `data/.weekly-maintenance.lock` so the watchdog does **not** fight an intentional stop.
 
+### Deploy rollback (release archives)
+
+Each successful deploy archives **src + `.next` + lockfile** under `/var/backups/nsfwdroid/releases/` (`DEPLOY_RETAIN_RELEASES`, default **3**). Cloud Agent deploy also snapshots a **healthy** tree **before** tarball extract (`--label pre-replace`).
+
+| Script | When |
+| --- | --- |
+| `scripts/archive-deploy-release.sh` | Post-health (deploy finish) or pre-replace if healthy |
+| `scripts/rollback-deploy-release.sh previous [--ingest]` | **Manual** restore on the droplet (root) |
+| `scripts/auto-rollback-deploy.sh` | Watchdog only if `AUTO_ROLLBACK=1` and outage ≥ `AUTO_ROLLBACK_AFTER_HOURS` |
+
+See [backups.md](backups.md). Enable auto-rollback only after at least one archive exists from a good deploy.
+
 **Exim relay smoke (weekly):** `weekly-maintenance-inner.sh` runs `scripts/ops-exim-relay-smoke-alert.sh` (wraps `exim-relay-smoke.sh`). Failures email with key `exim-relay-smoke-failed`. Log: `/var/log/nsfwdroid-exim-smoke.log`. Set `EXIM_RELAY_SMOKE_WEEKLY=0` to skip.
 
 ### Weekly newsletter (member list)

@@ -27,3 +27,6 @@ runuser -u www-data -- env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/b
 systemctl start nsfwdroid
 sleep 3
 curl -sfI http://127.0.0.1:3000/api/health | head -1
+if [[ -x "${APP_DIR}/scripts/archive-deploy-release.sh" ]]; then
+  "${APP_DIR}/scripts/archive-deploy-release.sh" --if-healthy || true
+fi
