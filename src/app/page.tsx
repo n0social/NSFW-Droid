@@ -60,7 +60,6 @@ export default async function HomePage() {
         catalogUnavailable={storefront.catalogUnavailable}
         featuredHeroSubtitle={storefront.featuredHeroSubtitle}
         themeAssets={themeAssets}
-        activeThemeId={active.id}
       />
     </div>
   );

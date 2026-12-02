@@ -23,7 +23,6 @@ type Props = {
   themeAssets?: ThemeDecorFiles | null;
   layoutDecor?: ResolvedLayoutDecorItem[];
   newWindowDays?: number;
-  activeThemeId?: string | null;
 };
 
 export function NewArrivalsPage({
@@ -36,15 +35,14 @@ export function NewArrivalsPage({
   themeAssets = null,
   layoutDecor = [],
   newWindowDays = 30,
-  activeThemeId = null,
 }: Props) {
   const effectiveBlur = effectiveCoverBlur(ageVerified, blurCovers);
   const featured = hero[0] ?? null;
 
   return (
     <>
-      <AgeGate open={!ageVerified} themeId={activeThemeId} />
-      <VesperWelcomeCard ageVerified={ageVerified} themeId={activeThemeId} />
+      <AgeGate open={!ageVerified} />
+      <VesperWelcomeCard ageVerified={ageVerified} />
       <div className={`relative z-[1] ${!ageVerified ? "pointer-events-none select-none" : ""}`}>
         {layoutDecor.length > 0 && <ThemeLayoutDecor items={layoutDecor} />}
         <SiteHeader

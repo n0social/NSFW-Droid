@@ -290,7 +290,6 @@ export default async function BrowsePage({ searchParams }: { searchParams: Searc
         page={page}
         pageSize={BROWSE_PAGE_SIZE}
         hubIntro={hubIntro}
-        activeThemeId={active.id}
       />
     </div>
   );

@@ -45,7 +45,6 @@ export default async function NewPage() {
         catalogUnavailable={data.catalogUnavailable}
         themeAssets={themeAssets}
         newWindowDays={getNewListingMaxAgeDays()}
-        activeThemeId={active.id}
       />
     </div>
   );
