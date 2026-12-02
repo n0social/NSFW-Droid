@@ -129,109 +129,97 @@ export function VesperWelcomeCard({ ageVerified }: Props) {
     >
       <WelcomeConfetti />
 
-      <div
-        className="relative z-10 my-auto flex w-full max-w-[min(100%,40rem)] flex-col items-center sm:max-w-4xl sm:flex-row sm:items-end sm:justify-center sm:gap-0"
+      <article
+        className="relative z-10 my-auto w-full max-w-[min(100%,22rem)] sm:max-w-md"
         onClick={(e) => e.stopPropagation()}
       >
-        <article
-          className="relative w-full overflow-visible sm:max-w-md sm:shrink-0"
-        >
-          <span
-            className="vesper-welcome-megaphone pointer-events-none absolute -left-1 -top-3 z-20 text-3xl drop-shadow-[0_4px_12px_rgba(192,38,211,0.55)] sm:-left-4 sm:-top-5 sm:text-4xl"
-            aria-hidden
-          >
-            📣
-          </span>
-          <span
-            className="vesper-welcome-megaphone pointer-events-none absolute -right-2 top-8 z-20 text-2xl opacity-90 sm:-right-6 sm:top-6 sm:text-3xl"
-            style={{ animationDelay: "0.6s" }}
-            aria-hidden
-          >
-            🥳
-          </span>
-
-          <div
-            className="relative overflow-hidden rounded-2xl border-2 border-[#FF4D8D]/80 bg-[#241033] p-[2px] shadow-[0_0_0_1px_rgba(192,38,211,0.35),0_24px_60px_rgba(20,6,28,0.75),0_0_48px_rgba(192,38,211,0.25)]"
-          >
-            <div
-              className="pointer-events-none absolute inset-0 rounded-[14px] bg-[linear-gradient(135deg,rgba(255,77,141,0.22)_0%,transparent_40%,rgba(192,38,211,0.18)_70%,rgba(45,27,78,0.5)_100%)]"
-              aria-hidden
-            />
-            <div
-              className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[#C026D3]/20 blur-2xl"
-              aria-hidden
-            />
-            <div
-              className="pointer-events-none absolute -bottom-6 -left-6 h-28 w-28 rounded-full bg-[#FF4D8D]/15 blur-2xl"
-              aria-hidden
-            />
-
-            <div className="relative rounded-[14px] bg-[linear-gradient(160deg,#2d1b4e_0%,#241033_45%,#1a0a28_100%)] px-5 py-6 text-left sm:px-7 sm:py-8">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="inline-flex items-center rounded-full border border-[#FF4D8D]/60 bg-[#FF4D8D]/15 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-[#FFF1F7]"
-                >
-                  18+
-                </span>
-                <span
-                  className="inline-flex items-center rounded-full border border-[#C026D3]/50 bg-[#C026D3]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#E9D5FF]"
-                >
-                  Adults only
-                </span>
-                <span
-                  className="inline-flex items-center rounded-full border border-[#E9D5FF]/25 bg-[#14061C]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#FF4D8D]"
-                >
-                  Curated catalog
-                </span>
-              </div>
-
-              <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF4D8D]">
-                Welcome aboard
-              </p>
-              <h2
-                id="vesper-welcome-title"
-                className="mt-2 bg-[linear-gradient(90deg,#FFF1F7_0%,#F9A8D4_45%,#E9D5FF_100%)] bg-clip-text text-2xl font-black leading-[1.15] text-transparent sm:text-[1.65rem]"
-              >
-                You&apos;re in — welcome to NSFW Droid
-              </h2>
-              <p className="mt-3 text-sm font-semibold leading-relaxed text-[#E9D5FF]">
-                Browse hand-picked adult games, chase spicy deals, and heart your favorites.
-                Vesper&apos;s cheering you on from the sidelines — go explore.
-              </p>
-              <p className="mt-2 text-xs font-medium leading-relaxed text-[#E9D5FF]/65">
-                Cover art is clear by default — turn on blur anytime in Settings if you want it.
-              </p>
-
-              <button
-                type="button"
-                onClick={dismiss}
-                className="mt-6 min-h-[48px] w-full rounded-full border border-[#FF4D8D]/40 bg-[linear-gradient(90deg,#C026D3_0%,#FF4D8D_100%)] px-8 py-3 text-sm font-black text-[#FFF1F7] shadow-[0_8px_24px_rgba(192,38,211,0.45)] transition-transform active:scale-[0.98] sm:w-auto sm:px-10"
-              >
-                Let&apos;s party — start browsing
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <figure
-          className="relative z-20 -mt-10 w-[min(78vw,300px)] shrink-0 sm:-ml-6 sm:mt-0 sm:w-[min(42vw,340px)] lg:w-[360px]"
+        <span
+          className="vesper-welcome-megaphone pointer-events-none absolute -left-1 -top-3 z-30 text-3xl drop-shadow-[0_4px_12px_rgba(192,38,211,0.55)] sm:-left-4 sm:-top-5 sm:text-4xl"
           aria-hidden
         >
+          📣
+        </span>
+        <span
+          className="vesper-welcome-megaphone pointer-events-none absolute -right-2 top-8 z-30 text-2xl opacity-90 sm:-right-6 sm:top-6 sm:text-3xl"
+          style={{ animationDelay: "0.6s" }}
+          aria-hidden
+        >
+          🥳
+        </span>
+
+        <div className="relative overflow-visible rounded-2xl border-2 border-[#FF4D8D]/80 bg-[#241033] p-[2px] shadow-[0_0_0_1px_rgba(192,38,211,0.35),0_24px_60px_rgba(20,6,28,0.75),0_0_48px_rgba(192,38,211,0.25)]">
           <div
-            className="pointer-events-none absolute inset-x-4 bottom-2 h-16 rounded-full bg-[#C026D3]/25 blur-2xl"
+            className="pointer-events-none absolute inset-0 rounded-[14px] bg-[linear-gradient(135deg,rgba(255,77,141,0.22)_0%,transparent_40%,rgba(192,38,211,0.18)_70%,rgba(45,27,78,0.5)_100%)]"
             aria-hidden
           />
-          <Image
-            src={VESPER_WELCOME_CUTOUT_SRC}
-            alt=""
-            width={720}
-            height={960}
-            className="pointer-events-none relative mx-auto w-full max-w-none object-contain object-bottom drop-shadow-[0_12px_40px_rgba(192,38,211,0.35)] sm:translate-y-2"
-            sizes="(max-width: 640px) 300px, 360px"
-            priority
+          <div
+            className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[#C026D3]/20 blur-2xl"
+            aria-hidden
           />
-        </figure>
-      </div>
+          <div
+            className="pointer-events-none absolute -bottom-6 -left-6 h-28 w-28 rounded-full bg-[#FF4D8D]/15 blur-2xl"
+            aria-hidden
+          />
+
+          <div className="relative z-10 overflow-hidden rounded-[14px] bg-[linear-gradient(160deg,#2d1b4e_0%,#241033_45%,#1a0a28_100%)] px-5 pt-6 pb-44 text-left sm:px-7 sm:pt-8 sm:pb-48">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-[#FF4D8D]/60 bg-[#FF4D8D]/15 px-2.5 py-0.5 text-[10px] font-black tracking-wide text-[#FFF1F7]">
+                18+
+              </span>
+              <span className="inline-flex items-center rounded-full border border-[#C026D3]/50 bg-[#C026D3]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#E9D5FF]">
+                Adults only
+              </span>
+              <span className="inline-flex items-center rounded-full border border-[#E9D5FF]/25 bg-[#14061C]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#FF4D8D]">
+                Curated catalog
+              </span>
+            </div>
+
+            <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF4D8D]">
+              Welcome aboard
+            </p>
+            <h2
+              id="vesper-welcome-title"
+              className="mt-2 bg-[linear-gradient(90deg,#FFF1F7_0%,#F9A8D4_45%,#E9D5FF_100%)] bg-clip-text text-2xl font-black leading-[1.15] text-transparent sm:text-[1.65rem]"
+            >
+              You&apos;re in — welcome to NSFW Droid
+            </h2>
+            <p className="mt-3 text-sm font-semibold leading-relaxed text-[#E9D5FF]">
+              Browse hand-picked adult games, chase spicy deals, and heart your favorites.
+              Vesper&apos;s cheering you on — go explore.
+            </p>
+            <p className="mt-2 text-xs font-medium leading-relaxed text-[#E9D5FF]/65">
+              Cover art is clear by default — turn on blur anytime in Settings if you want it.
+            </p>
+
+            <button
+              type="button"
+              onClick={dismiss}
+              className="relative z-20 mt-6 min-h-[48px] w-full rounded-full border border-[#FF4D8D]/40 bg-[linear-gradient(90deg,#C026D3_0%,#FF4D8D_100%)] px-8 py-3 text-sm font-black text-[#FFF1F7] shadow-[0_8px_24px_rgba(192,38,211,0.45)] transition-transform active:scale-[0.98]"
+            >
+              Let&apos;s party — start browsing
+            </button>
+          </div>
+
+          <figure
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] flex justify-center"
+            aria-hidden
+          >
+            <div
+              className="absolute inset-x-6 bottom-1 h-12 rounded-full bg-[#C026D3]/25 blur-2xl"
+              aria-hidden
+            />
+            <Image
+              src={VESPER_WELCOME_CUTOUT_SRC}
+              alt=""
+              width={384}
+              height={512}
+              className="relative -mb-1 h-[10.5rem] w-auto max-w-[88%] object-contain object-bottom drop-shadow-[0_12px_40px_rgba(192,38,211,0.35)] sm:h-[12.5rem]"
+              sizes="(max-width: 640px) 280px, 384px"
+              priority
+            />
+          </figure>
+        </div>
+      </article>
     </div>
   );
 }
