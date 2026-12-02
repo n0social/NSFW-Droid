@@ -19,6 +19,7 @@
 
 # production
 /build
+.release-archives/
 
 # misc
 .DS_Store
@@ -51,3 +52,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.deploy-commit
+.deploy-sha

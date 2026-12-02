@@ -21,7 +21,9 @@ rm -rf .next/server/route-cache .next/server/app/sitemap.xml.body .next/server/a
 runuser -u www-data -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NPM_CONFIG_CACHE=/var/www/.npm npx --yes tsx scripts/db-migrate.ts
 systemctl start nsfwdroid
 sleep 3
-curl -sfI http://127.0.0.1:3000/api/health | head -1"
+curl -sfI http://127.0.0.1:3000/api/health | head -1
+chmod +x scripts/archive-deploy-release.sh 2>/dev/null || true
+./scripts/archive-deploy-release.sh --if-healthy || true"
 else
   REMOTE_FINISH="sudo /usr/local/sbin/nsfwdroid-deploy-release.sh"
 fi
@@ -69,8 +71,6 @@ fi
 ssh "${HOST_ALIAS}" bash -s <<EOF
 set -euo pipefail
 cd "${REMOTE_ROOT}"
-chmod +x scripts/archive-deploy-release.sh 2>/dev/null || true
-./scripts/archive-deploy-release.sh --if-healthy --label pre-replace 2>/dev/null || true
 ${REMOTE_PREPARE}
 ${REMOTE_STOP}
 SRC="${REMOTE_UPLOAD_DIR}/$(basename "$SRC_TAR")"
@@ -79,8 +79,6 @@ tar xzf "\$SRC"
 tar xzf "\$NM"
 rm -f "\$SRC" "\$NM"
 ${REMOTE_FINISH}
-chmod +x scripts/archive-deploy-release.sh 2>/dev/null || true
-./scripts/archive-deploy-release.sh --if-healthy || true
 EOF
 
 echo "Deploy finished. Verify: curl -sI https://www.nsfwdroid.com/api/health"
