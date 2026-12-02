@@ -31,7 +31,7 @@ On each **successful** deploy (and **before** replacing a healthy tree), the dro
 
 | Location | Purpose |
 | --- | --- |
-| `/var/backups/nsfwdroid/releases/*.tar.gz` | Rotating history (`DEPLOY_RETAIN_RELEASES`, default **3**) |
+| `/var/www/nsfwdroid/.release-archives/*.tar.gz` | Rotating history (`DEPLOY_RETAIN_RELEASES`, default **3**); override with `NSFWDROID_RELEASE_DIR` |
 | `releases/latest.tar.gz` | Symlink to newest archive |
 | `releases/index.log` | Append-only index |
 

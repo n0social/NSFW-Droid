@@ -7,7 +7,7 @@
 set -euo pipefail
 
 APP_DIR="${NSFWDROID_APP_DIR:-/var/www/nsfwdroid}"
-RELEASE_DIR="${NSFWDROID_RELEASE_DIR:-/var/backups/nsfwdroid/releases}"
+RELEASE_DIR="${NSFWDROID_RELEASE_DIR:-$APP_DIR/.release-archives}"
 RETAIN="${DEPLOY_RETAIN_RELEASES:-3}"
 ENV_FILE="${NSFWDROID_ENV_FILE:-/etc/nsfwdroid.env}"
 HEALTH_URL="${NSFWDROID_HEALTH_URL:-http://127.0.0.1:3000/api/health}"

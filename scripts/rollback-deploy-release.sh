@@ -9,7 +9,7 @@
 set -euo pipefail
 
 APP_DIR="${NSFWDROID_APP_DIR:-/var/www/nsfwdroid}"
-RELEASE_DIR="${NSFWDROID_RELEASE_DIR:-/var/backups/nsfwdroid/releases}"
+RELEASE_DIR="${NSFWDROID_RELEASE_DIR:-$APP_DIR/.release-archives}"
 SERVICE="${NSFWDROID_SERVICE:-nsfwdroid}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOG_FILE="${NSFWDROID_ROLLBACK_LOG:-/var/log/nsfwdroid-rollback.log}"

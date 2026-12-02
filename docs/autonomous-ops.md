@@ -62,7 +62,7 @@ The sale scan is a different cron (`nsfwdroid-sale-scan`, 10:00 UTC). It does no
 | --- | --- |
 | **systemd** `nsfwdroid.service` | `Restart=always` on crash/OOM; `ExecStartPre` removes stale `postmaster.pid` |
 | **Watchdog** | Stale PGlite lock cleanup + `systemctl restart` before emailing; clears **orphaned** `data/.catalog-maintenance.lock` when the PID is dead or the lock is older than `CATALOG_MAINT_LOCK_MAX_AGE_SEC` (default 2h) so ingest crashes do not leave the site down until manual restart |
-| **Release archive** | After healthy deploy: `archive-deploy-release.sh` → `/var/backups/nsfwdroid/releases/` (src + `.next` + lockfile; retain **3** by default). Pre-replace snapshot when health OK before tarball extract |
+| **Release archive** | After healthy deploy: `archive-deploy-release.sh` → `.release-archives/` under the app dir (src + `.next` + lockfile; retain **3** by default). Pre-replace snapshot when health OK before tarball extract |
 | **Auto-rollback** | Optional (`AUTO_ROLLBACK=1`): after **24h** sustained unhealthy health (watchdog), `rollback-deploy-release.sh previous --ingest` once per outage — see [backups.md](backups.md) |
 
 There is **no GitHub Actions deploy** and **no auto-merge** to production. Merging to `main` updates the repo only until something runs `scripts/cloud-agent-deploy-droplet.sh` (or a human deploy on the droplet).

@@ -350,7 +350,7 @@ Weekly maintenance sets `data/.weekly-maintenance.lock` so the watchdog does **n
 
 ### Deploy rollback (release archives)
 
-Each successful deploy archives **src + `.next` + lockfile** under `/var/backups/nsfwdroid/releases/` (`DEPLOY_RETAIN_RELEASES`, default **3**). Cloud Agent deploy also snapshots a **healthy** tree **before** tarball extract (`--label pre-replace`).
+Each successful deploy archives **src + `.next` + lockfile** under `.release-archives/` (`DEPLOY_RETAIN_RELEASES`, default **3**). Cloud Agent deploy also snapshots a **healthy** tree **before** tarball extract (`--label pre-replace`).
 
 | Script | When |
 | --- | --- |
