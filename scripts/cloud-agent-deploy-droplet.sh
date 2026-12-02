@@ -71,14 +71,15 @@ fi
 ssh "${HOST_ALIAS}" bash -s <<EOF
 set -euo pipefail
 cd "${REMOTE_ROOT}"
-${REMOTE_PREPARE}
 ${REMOTE_STOP}
+${REMOTE_PREPARE}
 SRC="${REMOTE_UPLOAD_DIR}/$(basename "$SRC_TAR")"
 NM="${REMOTE_UPLOAD_DIR}/$(basename "$NM_TAR")"
 tar xzf "\$SRC"
 tar xzf "\$NM"
 rm -f "\$SRC" "\$NM"
 ${REMOTE_FINISH}
+sudo /usr/local/sbin/nsfwdroid-install-droplet-cron.sh 2>/dev/null || true
 EOF
 
 echo "Deploy finished. Verify: curl -sI https://www.nsfwdroid.com/api/health"

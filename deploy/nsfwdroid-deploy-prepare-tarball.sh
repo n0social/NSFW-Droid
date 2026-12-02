@@ -10,7 +10,13 @@ if [[ "$(id -u)" -ne 0 ]]; then
   exit 1
 fi
 
-systemctl stop nsfwdroid || true
+WRAPPER="${APP_DIR}/deploy/nsfwdroid-deploy-sbin-wrapper.sh"
+for name in nsfwdroid-deploy-stop.sh nsfwdroid-deploy-prepare-tarball.sh nsfwdroid-deploy-release.sh; do
+  if [[ -f "$WRAPPER" ]]; then
+    install -m 755 "$WRAPPER" "/usr/local/sbin/${name}"
+  fi
+done
+
 chown -R "${DEPLOY_USER}:www-data" "${APP_DIR}"
 find "${APP_DIR}" -type d -exec chmod u+rwx,g+rx,o-rwx {} +
 find "${APP_DIR}" -type f -exec chmod u+rw,g+r,o-rwx {} +

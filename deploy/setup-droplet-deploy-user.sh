@@ -23,9 +23,9 @@ fi
 usermod -aG www-data "$DEPLOY_USER"
 
 install -d -m 755 /usr/local/sbin
-install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-stop.sh" /usr/local/sbin/nsfwdroid-deploy-stop.sh
-install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-prepare-tarball.sh" /usr/local/sbin/nsfwdroid-deploy-prepare-tarball.sh
-install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-release.sh" /usr/local/sbin/nsfwdroid-deploy-release.sh
+install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-sbin-wrapper.sh" /usr/local/sbin/nsfwdroid-deploy-stop.sh
+install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-sbin-wrapper.sh" /usr/local/sbin/nsfwdroid-deploy-prepare-tarball.sh
+install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-sbin-wrapper.sh" /usr/local/sbin/nsfwdroid-deploy-release.sh
 install -m 755 "${SCRIPT_DIR}/nsfwdroid-install-droplet-cron.sh" /usr/local/sbin/nsfwdroid-install-droplet-cron.sh
 install -m 755 "${SCRIPT_DIR}/nsfwdroid-install-agent-ssh-key.sh" /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh
 
