@@ -43,7 +43,7 @@ NM_TAR="/tmp/nsfwdroid-node_modules-${STAMP}.tgz"
 
 tar czf "$SRC_TAR" \
   --exclude=node_modules \
-  --exclude='data/catalog' \
+  --exclude='data' \
   --exclude=.git \
   -C "$ROOT_DIR" .
 
