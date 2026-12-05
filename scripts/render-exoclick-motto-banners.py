@@ -214,7 +214,9 @@ def draw_left_motto_column(
         font=title_f,
         fill=WHITE,
     )
-    my = y + title_f.size + gap_after_site
+    motto_slack = max(0, motto_h - motto_block_h)
+    motto_nudge = min(motto_slack, max(6, int(motto_slack * 0.22)))
+    my = y + title_f.size + gap_after_site + motto_nudge
     for line in chosen_lines:
         draw.text(
             (_text_x_centered(draw, x, max_width, line, chosen_font), my),
