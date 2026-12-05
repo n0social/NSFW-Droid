@@ -141,18 +141,12 @@ export async function generateMetadata({
     page,
   });
 
-  function hubMetadata(title: string, description: string): Metadata {
-    const metadata: Metadata = {
-      title,
-      description,
-      alternates: { canonical: path },
-      openGraph: {
-        title: `${title} · NSFW Droid`,
-        description,
-        url: path,
-        type: "website",
-      },
-    };
+  function browseHubMetadata(
+    title: string,
+    description: string,
+    extraKeywords: readonly string[] = [],
+  ): Metadata {
+    const metadata = hubPageMetadata(path, title, description, extraKeywords);
     appendBrowsePaginationLinks(metadata, {
       rail,
       tag,
@@ -168,14 +162,25 @@ export async function generateMetadata({
 
   if (tagOnlyHub && tagSlug && page === 1) {
     const label = browse.tags.find((t) => t.slug === tagSlug)?.label ?? tag;
-    return hubMetadata(`${label} · Browse`, browseTagHubIntro(label ?? tagSlug, browse.total));
+    const display = label ?? tagSlug;
+    return browseHubMetadata(
+      `${display} · Browse`,
+      browseTagHubIntro(display, browse.total),
+      [tagSlug, display, `${display} games`, `${display} NSFW games`],
+    );
   }
 
   if (platformOnlyHub && platformSlug && page === 1) {
     const meta = browsePlatformHubMeta(platformSlug)!;
-    return hubMetadata(
+    return browseHubMetadata(
       meta.seoTitle,
       browsePlatformHubIntro(meta.label, platformSlug, browse.total),
+      [
+        platformSlug,
+        meta.seoTitle,
+        `NSFW games ${meta.label}`,
+        `${meta.label} adult games`,
+      ],
     );
   }
 
@@ -189,10 +194,7 @@ export async function generateMetadata({
 
   const title =
     page > 1 ? `Browse NSFW web & mobile games · Page ${page}` : "Browse NSFW web & mobile games";
-  const metadata: Metadata = {
-    title,
-    alternates: { canonical: path },
-  };
+  const metadata = hubPageMetadata(path, title, browseCatalogDefaultIntro());
   appendBrowsePaginationLinks(metadata, {
     rail,
     tag,

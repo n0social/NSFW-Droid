@@ -9,7 +9,9 @@ import {
   siteDefaultTitle,
   siteMetaDescription,
   siteName,
+  siteKeywords,
   siteTagline,
+  siteTaglineKeyword,
   siteUrl,
 } from "../src/lib/site";
 
@@ -21,6 +23,8 @@ assert.match(layout, /siteDefaultTitle/);
 assert.match(layout, /siteMetaDescription/);
 assert.equal(siteDefaultTitle.includes(siteTagline), true);
 assert.ok(siteMetaDescription.includes(siteTagline));
+assert.ok(siteKeywords.includes(siteTaglineKeyword));
+assert.match(layout, /siteKeywords/);
 assert.match(layout, /card: "summary_large_image"/);
 assert.match(layout, /images: \[defaultOgImagePath\]/);
 

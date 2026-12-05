@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { CommunityLinksPage } from "@/components/CommunityLinksPage";
+import { hubPageMetadata } from "@/lib/hub-page-metadata";
+import { siteTagline } from "@/lib/site";
 import { isAgeVerifiedRequest } from "@/lib/age-verified-server";
 import { getPublishedListingCount } from "@/lib/listings";
 import { resolveThemeForRequest } from "@/lib/themes/preferences";
@@ -8,11 +10,11 @@ import { resolveLayoutDecorForTheme } from "@/lib/themes/layout-decor";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Community links",
-  description:
-    "Curated outbound links to NSFW game catalogs, communities, and major animated, hentai, and SFM hubs. NSFW Droid does not host third-party content.",
-};
+export const metadata: Metadata = hubPageMetadata(
+  "/links",
+  "Community links",
+  `${siteTagline} Curated outbound links to NSFW game catalogs, communities, and major animated, hentai, and SFM hubs.`,
+);
 
 export default async function CommunityLinksRoutePage() {
   const ageVerified = await isAgeVerifiedRequest();

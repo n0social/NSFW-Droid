@@ -14,7 +14,7 @@ import { buildGamePageJsonLd } from "@/lib/listing-json-ld";
 import { gameListingPath } from "@/lib/listing-routes";
 import { getPublishedListingCount } from "@/lib/listings";
 import { displayListingTitle, listingCoverImageAlt } from "@/lib/listing-display";
-import { siteName } from "@/lib/site";
+import { seoKeywordsWith, siteName, siteTagline } from "@/lib/site";
 import { resolveThemeForRequest } from "@/lib/themes/preferences";
 import { themeDecorUrls } from "@/lib/themes/asset-url";
 /** Keep in sync with `CATALOG_PAGE_REVALIDATE_SECONDS` in `src/lib/catalog-revalidate.ts` (Next.js requires a literal). */
@@ -33,17 +33,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const tags = await getTagsForListingDetail(listing.id);
   const title = displayListingTitle(listing.title);
-  const description = listingMetaDescription(listing, tags.map((t) => t.label));
+  const tagLabels = tags.map((t) => t.label);
+  const description = listingMetaDescription(listing, tagLabels);
   const path = gameListingPath(listing.slug);
   const cover = listing.coverImageUrl?.trim();
   const images = cover ? [{ url: cover, alt: listingCoverImageAlt(title) }] : undefined;
+  const tagSlugs = tags.map((t) => t.slug);
+  const keywords = seoKeywordsWith(
+    title,
+    ...tagLabels,
+    ...tagSlugs,
+    ...tagLabels.map((label) => `${label} games`),
+  );
 
   return {
     title,
     description,
+    keywords,
     alternates: { canonical: path },
     openGraph: {
-      title: `${title} · ${siteName}`,
+      title: `${title} · ${siteName} — ${siteTagline}`,
       description,
       url: path,
       type: "website",
