@@ -21,10 +21,12 @@ Before appending Cloud Agent keys to `authorized_keys`, confirm you are on the r
 
 ```bash
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
-grep -q 'cursor-cloud-agent-nsfwdroid' ~/.ssh/authorized_keys 2>/dev/null || \
-  echo 'restrict,port-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINPdHKnpLieZ7ipl6pE8QUV5b1S4JFNVJ/VktY5l5JBa cursor-cloud-agent-nsfwdroid' >> ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys
+cd /var/www/nsfwdroid && git pull && ./scripts/install-droplet-cloud-agent-ssh-key.sh
 ```
+
+(Installs the key on **`nsfwdroid-deploy`**, not DigitalOcean’s account “SSH keys” UI. Fingerprint should match `ssh-keygen -lf deploy/cursor-cloud-agent-nsfwdroid.pub` on the branch you deployed.)
+
+**Legacy root** (migration only): append the line from `./scripts/cloud-agent-authorized-keys-line.sh` to `/root/.ssh/authorized_keys` and set `NSFWDROID_DEPLOY_SSH_USER=root` on agents.
 
 **Preferred (after migration):** dedicated Linux user `nsfwdroid-deploy` (not root). Cloud Agents SSH as that user, extract tarballs under `/var/www/nsfwdroid`, and use **passwordless sudo only** for `systemctl restart nsfwdroid` and cron install — via `/usr/local/sbin/nsfwdroid-deploy-release.sh` and `nsfwdroid-install-droplet-cron.sh`.
 
