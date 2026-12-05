@@ -10,7 +10,24 @@ Regenerate after copy changes:
 python3 scripts/render-exoclick-motto-banners.py
 ```
 
-## Ready to upload (motto)
+## Spicy Vesper set (more revealing, 18+ campaigns)
+
+Source: `vesper-spicy-bust-3x4.jpg` (after-gate ecchi tier — same Vesper identity, more revealing outfit than mature storefront bust).
+
+| File | Size |
+| --- | --- |
+| `nsfwdroid-spicy-1200x628.png` | 1200×628 native |
+| `nsfwdroid-spicy-728x90.png` | 728×90 leaderboard |
+| `nsfwdroid-spicy-300x250.png` | 300×250 |
+| `nsfwdroid-spicy-160x600.png` | 160×600 |
+
+```bash
+python3 scripts/render-exoclick-motto-banners.py --set spicy
+```
+
+Use only on **18+** traffic sources that allow suggestive character creative.
+
+## Ready to upload (motto, SFW-mature Vesper)
 
 | File | Size | Use |
 | --- | --- | --- |

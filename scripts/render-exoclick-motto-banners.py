@@ -2,13 +2,15 @@
 """Render ExoClick banners with current site motto (see src/lib/site.ts)."""
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "marketing" / "exoclick"
-BUST = OUT / "vesper-mature-bust-3x4.jpg"
+BUST_MATURE = OUT / "vesper-mature-bust-3x4.jpg"
+BUST_SPICY = OUT / "vesper-spicy-bust-3x4.jpg"
 
 BG = (20, 6, 28)
 ACCENT = (255, 77, 141)
@@ -90,17 +92,18 @@ def draw_standard_banner(w: int, h: int) -> Image.Image:
     return im
 
 
-def draw_vesper_leaderboard(w: int, h: int) -> Image.Image:
+def draw_vesper_leaderboard(w: int, h: int, bust_path: Path) -> Image.Image:
     im = Image.new("RGB", (w, h), BG)
     draw = ImageDraw.Draw(im)
     draw.line((0, h - 2, w, h - 2), fill=ACCENT, width=2)
 
     bust_w = int(h * 0.95)
-    if BUST.is_file():
-        bust = Image.open(BUST).convert("RGB")
+    if bust_path.is_file():
+        bust = Image.open(bust_path).convert("RGB")
         bust = bust.resize((bust_w, int(bust_w * 4 / 3)), Image.Resampling.LANCZOS)
-        crop = bust.crop((0, 0, bust_w, h - 4))
-        im.paste(crop, ((w - bust_w) // 2, 0))
+        crop = bust.crop((0, 0, bust_w, min(bust.height, h - 4)))
+        x = (w - bust_w) // 2
+        im.paste(crop, (x, 0))
 
     panel_h = max(22, h // 3)
     draw.rectangle((0, h - panel_h - 2, w, h - 2), fill=BG)
@@ -119,47 +122,98 @@ def draw_vesper_leaderboard(w: int, h: int) -> Image.Image:
     return im
 
 
-def draw_vesper_native() -> Image.Image:
-    w, h = 1200, 628
+def draw_vesper_native(w: int, h: int, bust_path: Path, tagline: str | None = None) -> Image.Image:
     im = Image.new("RGB", (w, h), BG)
     draw = ImageDraw.Draw(im)
-    draw.rectangle((0, 0, 8, h), fill=ACCENT)
+    draw.rectangle((0, 0, max(4, w // 150), h), fill=ACCENT)
 
-    left_w = int(w * 0.42)
-    pad = 40
-    title_f = fit_text(draw, SITE, left_w - 2 * pad, 64, bold=True)
-    draw.text((pad + 12, 80), SITE, font=title_f, fill=WHITE)
-    lines = wrap_motto(draw, left_w - 2 * pad, 32)
-    y = 80 + title_f.size + 16
-    lf = font(32, bold=False)
+    left_w = int(w * 0.44)
+    pad = max(12, w // 30)
+    title_f = fit_text(draw, SITE, left_w - 2 * pad, min(64, h // 8), bold=True)
+    draw.text((pad + 8, pad + 8), SITE, font=title_f, fill=WHITE)
+
+    motto_size = max(14, min(32, h // 18))
+    lines = wrap_motto(draw, left_w - 2 * pad, motto_size)
+    y = pad + 8 + title_f.size + max(6, h // 50)
+    lf = font(motto_size, bold=False)
     for line in lines:
-        draw.text((pad + 12, y), line, font=lf, fill=SUB)
-        y += lf.size + 8
-    draw.text((pad + 12, y + 12), "Curated itch.io & Steam listings", font=font(22), fill=ACCENT)
+        draw.text((pad + 8, y), line, font=lf, fill=SUB)
+        y += lf.size + 4
+    if tagline:
+        draw.text((pad + 8, y + 6), tagline, font=font(max(12, motto_size - 6)), fill=ACCENT)
 
-    if BUST.is_file():
-        bust = Image.open(BUST).convert("RGB")
-        target_h = h - 40
+    if bust_path.is_file():
+        bust = Image.open(bust_path).convert("RGB")
+        target_h = h - 2 * pad
         target_w = int(target_h * 3 / 4)
         bust = bust.resize((target_w, target_h), Image.Resampling.LANCZOS)
-        im.paste(bust, (w - target_w - 24, 20))
+        im.paste(bust, (w - target_w - pad, pad))
 
     return im
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    jobs: list[tuple[str, Image.Image]] = [
+def render_mature_set() -> list[tuple[str, Image.Image]]:
+    return [
         ("nsfwdroid-standard-1200x628.png", draw_standard_banner(1200, 628)),
         ("nsfwdroid-standard-300x250.png", draw_standard_banner(300, 250)),
         ("nsfwdroid-300x250.png", draw_standard_banner(300, 250)),
-        ("nsfwdroid-728x90.png", draw_vesper_leaderboard(728, 90)),
-        ("nsfwdroid-728x90-vesper-mature.png", draw_vesper_leaderboard(728, 90)),
-        ("nsfwdroid-320x50.png", draw_vesper_leaderboard(320, 50)),
+        ("nsfwdroid-728x90.png", draw_vesper_leaderboard(728, 90, BUST_MATURE)),
+        ("nsfwdroid-728x90-vesper-mature.png", draw_vesper_leaderboard(728, 90, BUST_MATURE)),
+        ("nsfwdroid-320x50.png", draw_vesper_leaderboard(320, 50, BUST_MATURE)),
         ("nsfwdroid-160x600.png", draw_standard_banner(160, 600)),
         ("nsfwdroid-300x600.png", draw_standard_banner(300, 600)),
-        ("nsfwdroid-vesper-mature-1200x628.png", draw_vesper_native()),
+        (
+            "nsfwdroid-vesper-mature-1200x628.png",
+            draw_vesper_native(1200, 628, BUST_MATURE, "Curated itch.io & Steam listings"),
+        ),
     ]
+
+
+def render_spicy_set() -> list[tuple[str, Image.Image]]:
+    if not BUST_SPICY.is_file():
+        raise SystemExit(f"missing spicy source art: {BUST_SPICY}")
+    return [
+        (
+            "nsfwdroid-spicy-728x90.png",
+            draw_vesper_leaderboard(728, 90, BUST_SPICY),
+        ),
+        (
+            "nsfwdroid-spicy-300x250.png",
+            draw_vesper_native(300, 250, BUST_SPICY, None),
+        ),
+        (
+            "nsfwdroid-spicy-1200x628.png",
+            draw_vesper_native(
+                1200,
+                628,
+                BUST_SPICY,
+                "18+ web & mobile games — itch.io & Steam",
+            ),
+        ),
+        (
+            "nsfwdroid-spicy-160x600.png",
+            draw_vesper_native(160, 600, BUST_SPICY, None),
+        ),
+    ]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--set",
+        choices=("all", "mature", "spicy"),
+        default="all",
+        help="Which banner group to render (default: all)",
+    )
+    args = parser.parse_args()
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    jobs: list[tuple[str, Image.Image]] = []
+    if args.set in ("all", "mature"):
+        jobs.extend(render_mature_set())
+    if args.set in ("all", "spicy"):
+        jobs.extend(render_spicy_set())
+
     for name, image in jobs:
         path = OUT / name
         image.save(path, optimize=True)
