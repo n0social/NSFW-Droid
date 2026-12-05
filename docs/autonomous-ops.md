@@ -118,9 +118,11 @@ Optional tuning: `ALERT_DEDUPE_MINUTES` (default 30), `INGEST_ALERT_ZERO_NEW_RUN
 
 ### Cloud Agent deploy (agent VM secrets, not on droplet)
 
+**Required for autonomous deploy/analytics:** [docs/cloud-agent-droplet-ssh.md](cloud-agent-droplet-ssh.md) — public key in git + tarball; private key only in Cursor environment secrets; droplet syncs on release via `nsfwdroid-install-agent-ssh-key.sh`.
+
 | Secret / var | Purpose |
 | --- | --- |
-| `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY` | SSH private key matching `deploy/cursor-cloud-agent-nsfwdroid.pub` |
+| `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY` | **Required.** SSH private key matching `deploy/cursor-cloud-agent-nsfwdroid.pub` (fingerprint in `deploy/cursor-cloud-agent-nsfwdroid.fingerprint`) |
 | `NSFWDROID_DEPLOY_SSH_USER` | Optional; defaults to `nsfwdroid-deploy`. Set `root` only during [SSH migration](deploy-droplet.md). |
 
 Production `NEXT_PUBLIC_*` for builds must be available to the agent at **build** time (typically sourced from droplet env or documented copies — never committed).

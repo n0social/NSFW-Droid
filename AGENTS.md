@@ -6,6 +6,7 @@
 
 **Agents should know:**
 
+- **Droplet SSH (required):** Every Cloud Agent environment must have secret **`CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY`** matching `deploy/cursor-cloud-agent-nsfwdroid.pub`. Run `./scripts/cloud-agent-ssh-setup.sh` or `./scripts/verify-cloud-agent-ssh-ready.sh` before deploy/analytics. Full setup: [docs/cloud-agent-droplet-ssh.md](docs/cloud-agent-droplet-ssh.md). Droplet has **no git** — install the public key with `sudo /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh`, not `git pull`.
 - Production is a **DigitalOcean droplet**; releases use [docs/deploy-droplet.md](docs/deploy-droplet.md) §4b — `./scripts/cloud-agent-deploy-droplet.sh` (not CI auto-deploy).
 - Droplet **cron** (`deploy/cron.d/`) runs ingest 3×/day UTC, watchdog every 5 min, Tuesday maintenance, optional Friday newsletter — details in autonomous-ops.
 - After merging changes under `deploy/cron.d/`, run `./scripts/cloud-agent-droplet-install-cron.sh` or have the owner run `install-droplet-cron.sh` on the box.
