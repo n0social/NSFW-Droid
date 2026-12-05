@@ -6,7 +6,15 @@ import { FavoritesProvider } from "@/components/favorites/FavoritesProvider";
 import { FirebaseProvider } from "@/components/FirebaseProvider";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { isFirebaseAnalyticsEnabled } from "@/lib/firebase/config";
-import { defaultOgImagePath, siteName, siteUrl } from "@/lib/site";
+import {
+  defaultOgImagePath,
+  siteDefaultTitle,
+  siteKeywords,
+  siteMetaDescription,
+  siteName,
+  siteTagline,
+  siteUrl,
+} from "@/lib/site";
 import { themeToCssVariables } from "@/lib/themes/css-vars";
 import { resolveThemeForRequest } from "@/lib/themes/preferences";
 import { CookieNoticeBar } from "@/components/site/CookieNoticeBar";
@@ -27,14 +35,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteName} — 18+ game catalog`,
+    default: siteDefaultTitle,
     template: `%s · ${siteName}`,
   },
-  description:
-    "Browse mature games on itch.io, Steam, and partner stores. Outbound links only — purchases on official storefronts.",
+  description: siteMetaDescription,
+  keywords: [...siteKeywords],
   openGraph: {
-    title: siteName,
-    description: "18+ game catalog with age gate and curated listings.",
+    title: siteDefaultTitle,
+    description: siteMetaDescription,
     url: siteUrl,
     siteName,
     type: "website",
@@ -43,22 +51,22 @@ export const metadata: Metadata = {
         url: defaultOgImagePath,
         width: 1200,
         height: 630,
-        alt: `${siteName} — 18+ game catalog`,
+        alt: siteDefaultTitle,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: siteName,
-    description: "18+ game catalog with age gate and curated listings.",
+    title: siteDefaultTitle,
+    description: siteMetaDescription,
     images: [defaultOgImagePath],
   },
-  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: siteName,
+    title: siteTagline,
     statusBarStyle: "black-translucent",
   },
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
