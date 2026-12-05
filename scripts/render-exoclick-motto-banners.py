@@ -160,15 +160,15 @@ def draw_left_motto_column(
 ) -> None:
     """URL, centered white ALL CAPS motto, centered storefront tagline — left of Vesper."""
     pad_y = max(4, max_width // 30)
+    gap_after_site = max(2, min(10, pad_y // 2))
 
     title_f = fit_text(draw, SITE, max_width, min(64, max(14, max_width // 6)), bold=True)
-    site_h = title_f.size + pad_y
 
     tag_block_h = 0
     tag_lines: list[str] = []
     tag_font = font(10, bold=False)
     if show_tagline:
-        tag_target = max(12, min(30, max_width // 9))
+        tag_target = max(13, min(36, max_width // 7))
         tag_font = fit_text(draw, STOREFRONT_TAGLINE, max_width, tag_target, bold=False)
         tag_lines = wrap_caps_lines(
             draw,
@@ -180,7 +180,10 @@ def draw_left_motto_column(
         line_gap = max(2, tag_font.size // 4)
         tag_block_h = len(tag_lines) * (tag_font.size + line_gap) - line_gap + pad_y
 
-    motto_h = max(0, (y_bottom - y_top) - site_h - tag_block_h)
+    motto_h = max(
+        0,
+        (y_bottom - y_top) - title_f.size - gap_after_site - tag_block_h,
+    )
     text = motto_caps(compact)
 
     chosen_font = font(10, bold=True)
@@ -202,7 +205,7 @@ def draw_left_motto_column(
     line_gap = max(2, chosen_size // 10)
     motto_block_h = len(chosen_lines) * (chosen_font.size + line_gap) - line_gap
 
-    total_h = site_h + motto_block_h + tag_block_h
+    total_h = title_f.size + gap_after_site + motto_block_h + tag_block_h
     y = y_top + max(0, (y_bottom - y_top - total_h) // 2)
 
     draw.text(
@@ -211,9 +214,7 @@ def draw_left_motto_column(
         font=title_f,
         fill=WHITE,
     )
-    y += site_h
-
-    my = y + max(0, (motto_h - motto_block_h) // 2)
+    my = y + title_f.size + gap_after_site
     for line in chosen_lines:
         draw.text(
             (_text_x_centered(draw, x, max_width, line, chosen_font), my),
