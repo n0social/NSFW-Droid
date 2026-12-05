@@ -17,7 +17,7 @@ Expected fingerprint (verify both sides): see `deploy/cursor-cloud-agent-nsfwdro
 ### 1. Cursor environment (required for every agent VM)
 
 1. Open **Cloud Agents → Environments → n0social/NSFW-Droid → Secrets**.
-2. Add **`CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY`** = full OpenSSH private key matching `deploy/cursor-cloud-agent-nsfwdroid.pub`.
+2. Add **`CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY`** = paste the **entire** private key file (multiline, usually 400+ characters). It must include the real base64 body between `BEGIN` and `END` — not doc placeholders like `…`.
 3. Start a **new** agent run (secrets inject at VM boot).
 
 If you lost the private key, see **Key rotation** below — do not keep installing new public keys without updating this secret.
