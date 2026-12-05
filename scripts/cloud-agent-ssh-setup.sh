@@ -30,15 +30,36 @@ if [[ -f "$PIN_FILE" ]]; then
   done < "$PIN_FILE"
 fi
 
-# Environment secret wins over any stale on-disk key (every new agent VM).
+# Environment secret wins over a stale on-disk key — but never clobber a good key with a broken secret.
+env_secret_usable() {
+  local candidate="$1"
+  [[ -n "$candidate" ]] || return 1
+  [[ "${#candidate}" -ge 200 ]] || return 1
+  [[ "$candidate" != *$'…'* ]] || return 1
+  local tmp
+  tmp="$(mktemp)"
+  umask 177
+  printf '%s\n' "$candidate" > "$tmp"
+  chmod 600 "$tmp"
+  ssh-keygen -y -f "$tmp" &>/dev/null
+  local ok=$?
+  rm -f "$tmp"
+  return "$ok"
+}
+
 for var in \
   CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY \
   NSFWDROID_DEPLOY_SSH_PRIVATE_KEY \
   SSH_PRIVATE_KEY; do
   if [[ -n "${!var:-}" ]]; then
-    umask 177
-    printf '%s\n' "${!var}" > "$KEY"
-    chmod 600 "$KEY"
+    if env_secret_usable "${!var}"; then
+      umask 177
+      printf '%s\n' "${!var}" > "$KEY"
+      chmod 600 "$KEY"
+    else
+      echo "warning: ${var} is set but not a valid OpenSSH private key; keeping ${KEY} if present." >&2
+      echo "  (Paste the full multiline key, not doc placeholders with … — see docs/cloud-agent-droplet-ssh.md.)" >&2
+    fi
     break
   fi
 done
