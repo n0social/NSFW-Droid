@@ -9,3 +9,13 @@ Three concepts for buying traffic to nsfwdroid.com. The URL is set in type, not 
 | `assets/marketing/exoclick/nsfwdroid-phone-1200x628.png` | Site name on the left, smaller landscape phone on the right. The screen is nsfwdroid.com only. Catalog game art is not used. |
 
 Earlier size cuts from the standing key art (`nsfwdroid-300x250.png`, `728x90`, `160x600`, `320x50`, `300x600`) are still in this folder.
+
+## Mature Vesper (Dec 2025)
+
+Aged-up bust references for the next NSFW-leaning banner batch (still SFW in these files):
+
+| File | What it is |
+| --- | --- |
+| `vesper-mature-bust-3x4.jpg` | Master bust — longer face, smaller eyes, confident smirk; reuse for new IAB sizes. |
+| `nsfwdroid-728x90-vesper-mature.png` | 728×90 footer-style banner matching the earlier crop layout. |
+| `nsfwdroid-vesper-mature-1200x628-draft.png` | Draft native with URL set in type on the left. |
