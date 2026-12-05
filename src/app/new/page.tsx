@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { hubPageMetadata } from "@/lib/hub-page-metadata";
+import { siteTagline } from "@/lib/site";
 import { NewArrivalsPage } from "@/components/NewArrivalsPage";
 import { isAgeVerifiedRequest } from "@/lib/age-verified-server";
 import { BLUR_COVERS_COOKIE, parseBlurCovers } from "@/lib/cookies";
@@ -17,7 +18,7 @@ export function generateMetadata(): Metadata {
   return hubPageMetadata(
     "/new",
     "New NSFW games",
-    `Adult games published in the last ${days} days, newest first — curated from itch.io, Steam, and partner stores. Outbound links only.`,
+    `${siteTagline} New adult games from the last ${days} days — curated from itch.io, Steam, and partner stores. Outbound links only.`,
   );
 }
 

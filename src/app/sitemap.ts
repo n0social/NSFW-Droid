@@ -3,7 +3,7 @@ import { getBrowsePlatformHubsForSitemap } from "@/lib/browse-platform-sitemap";
 import { getBrowseTagHubsForSitemap } from "@/lib/browse-tag-sitemap";
 import { getPublishedListingsForSitemap } from "@/lib/listing-detail";
 import { gameListingPath } from "@/lib/listing-routes";
-import { siteUrl } from "@/lib/site";
+import { siteTaglineSlug, siteUrl } from "@/lib/site";
 /**
  * Always build the sitemap from the live catalog at request time.
  * A build-time snapshot (no DB) is only static routes and can mask the real URL list
@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 const STATIC_ROUTES: MetadataRoute.Sitemap = [
   { url: siteUrl, changeFrequency: "daily", priority: 1 },
+  { url: `${siteUrl}/${siteTaglineSlug}`, changeFrequency: "weekly", priority: 0.85 },
   { url: `${siteUrl}/browse`, changeFrequency: "daily", priority: 0.9 },
   { url: `${siteUrl}/new`, changeFrequency: "daily", priority: 0.8 },
   { url: `${siteUrl}/videos`, changeFrequency: "hourly", priority: 0.75 },

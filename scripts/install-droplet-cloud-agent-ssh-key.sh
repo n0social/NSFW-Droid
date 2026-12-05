@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # On the production droplet as root — sync authorized_keys from deploy/cursor-cloud-agent-nsfwdroid.pub.
-# Usage (laptop SSH):
-#   cd /var/www/nsfwdroid && git pull && sudo ./scripts/install-droplet-cloud-agent-ssh-key.sh
+# Production is a tarball tree (no git). Usage (laptop SSH as root):
+#   sudo /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh
+#   sudo /var/www/nsfwdroid/deploy/nsfwdroid-install-agent-ssh-key.sh
+#   sudo /var/www/nsfwdroid/scripts/install-droplet-cloud-agent-ssh-key.sh
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

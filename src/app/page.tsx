@@ -10,16 +10,12 @@ import { themeDecorUrls } from "@/lib/themes/asset-url";
 import { resolveLayoutDecorForTheme } from "@/lib/themes/layout-decor";
 import { getRecentVideos, hasEnabledVideoFeeds } from "@/lib/video-feeds";
 import { buildSiteWebSiteJsonLd } from "@/lib/site-json-ld";
-import { siteName } from "@/lib/site";
+import { siteDefaultTitle, siteMetaDescription } from "@/lib/site";
 
 /** Keep in sync with `CATALOG_PAGE_REVALIDATE_SECONDS` (Next.js requires a literal). */
 export const revalidate = 3600;
 
-export const metadata: Metadata = hubPageMetadata(
-  "/",
-  { absolute: `${siteName} — curated adult game catalog` },
-  "Discover trending and newly listed NSFW games on itch.io, Steam, Nutaku, and official stores. Rankings, featured picks, and outbound links only — purchases on storefronts.",
-);
+export const metadata: Metadata = hubPageMetadata("/", { absolute: siteDefaultTitle }, siteMetaDescription);
 
 export default async function HomePage() {
   const jar = await cookies();

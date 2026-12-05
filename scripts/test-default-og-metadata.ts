@@ -4,13 +4,27 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { defaultOgImagePath, siteName, siteUrl } from "../src/lib/site";
+import {
+  defaultOgImagePath,
+  siteDefaultTitle,
+  siteMetaDescription,
+  siteName,
+  siteKeywords,
+  siteTagline,
+  siteTaglineKeyword,
+  siteUrl,
+} from "../src/lib/site";
 
 assert.equal(defaultOgImagePath, "/og-default.png");
 assert.ok(existsSync("public/og-default.png"), "public/og-default.png must exist");
 
 const layout = readFileSync("src/app/layout.tsx", "utf8");
-assert.match(layout, /import \{ defaultOgImagePath, siteName, siteUrl \} from "@\/lib\/site"/);
+assert.match(layout, /siteDefaultTitle/);
+assert.match(layout, /siteMetaDescription/);
+assert.equal(siteDefaultTitle.includes(siteTagline), true);
+assert.ok(siteMetaDescription.includes(siteTagline));
+assert.ok(siteKeywords.includes(siteTaglineKeyword));
+assert.match(layout, /siteKeywords/);
 assert.match(layout, /card: "summary_large_image"/);
 assert.match(layout, /images: \[defaultOgImagePath\]/);
 
