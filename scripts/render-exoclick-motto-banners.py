@@ -19,6 +19,9 @@ WHITE = (255, 241, 247)
 SITE = "nsfwdroid.com"
 MOTTO = "#1 Site for NSFW Web & Mobile Gaming"
 MOTTO_COMPACT = "#1 NSFW Web & Mobile Gaming"
+STOREFRONT_TAGLINE = (
+    "Over hundreds of 18+ web & mobile games - itch.io | steam | nutaku"
+)
 
 
 def motto_caps(compact: bool = False) -> str:
@@ -103,6 +106,7 @@ def draw_motto_band(
     *,
     compact: bool = False,
 ) -> None:
+    """Bottom strip (leaderboard sizes only)."""
     draw = ImageDraw.Draw(im)
     pad_x = max(8, im.width // 40)
     pad_y = max(2, (band_bottom - band_top) // 18)
@@ -132,6 +136,79 @@ def draw_motto_band(
         lw = draw.textlength(line, font=chosen_font)
         draw.text(((im.width - lw) / 2, y), line, font=chosen_font, fill=WHITE)
         y += chosen_font.size + line_gap
+
+
+def draw_left_motto_column(
+    draw: ImageDraw.ImageDraw,
+    *,
+    x: int,
+    y_top: int,
+    y_bottom: int,
+    max_width: int,
+    compact: bool,
+    show_tagline: bool,
+) -> None:
+    """White ALL CAPS motto fills the left column between site URL and tagline."""
+    pad_y = max(4, max_width // 30)
+    y = y_top
+
+    title_f = fit_text(draw, SITE, max_width, min(64, max(14, max_width // 6)), bold=True)
+    draw.text((x, y), SITE, font=title_f, fill=WHITE)
+    y += title_f.size + pad_y
+
+    tag_block_h = 0
+    tag_lines: list[str] = []
+    tag_font = font(10, bold=False)
+    if show_tagline:
+        tag_size = max(9, min(22, max_width // 14))
+        tag_font = fit_text(draw, STOREFRONT_TAGLINE, max_width, tag_size, bold=False)
+        tag_lines = wrap_caps_lines(
+            draw,
+            STOREFRONT_TAGLINE,
+            max_width,
+            tag_font.size,
+            bold=False,
+        )
+        line_gap = max(2, tag_font.size // 5)
+        tag_block_h = len(tag_lines) * (tag_font.size + line_gap) - line_gap + pad_y
+
+    motto_top = y
+    motto_bottom = y_bottom - tag_block_h
+    motto_h = max(0, motto_bottom - motto_top)
+    text = motto_caps(compact)
+
+    chosen_font = font(10, bold=True)
+    chosen_lines = [text]
+    chosen_size = 10
+    for size in range(min(120, motto_h), 7, -1):
+        f = font(size, bold=True)
+        lines = wrap_caps_lines(draw, text, max_width, size, bold=True)
+        line_gap = max(2, size // 10)
+        block_h = len(lines) * (f.size + line_gap) - line_gap
+        widest = max(draw.textlength(line, font=f) for line in lines)
+        if block_h <= motto_h and widest <= max_width:
+            chosen_font = f
+            chosen_lines = lines
+            chosen_size = size
+            break
+
+    line_gap = max(2, chosen_size // 10)
+    block_h = len(chosen_lines) * (chosen_font.size + line_gap) - line_gap
+    extra = motto_h - block_h
+    if len(chosen_lines) > 1 and extra > 0:
+        line_gap += extra // (len(chosen_lines) - 1)
+        block_h = len(chosen_lines) * (chosen_font.size + line_gap) - line_gap
+    my = motto_top + max(0, (motto_h - block_h) // 2)
+    for line in chosen_lines:
+        draw.text((x, my), line, font=chosen_font, fill=WHITE)
+        my += chosen_font.size + line_gap
+
+    if show_tagline and tag_lines:
+        ty = y_bottom - tag_block_h + pad_y // 2
+        line_gap = max(2, tag_font.size // 5)
+        for line in tag_lines:
+            draw.text((x, ty), line, font=tag_font, fill=ACCENT)
+            ty += tag_font.size + line_gap
 
 
 def draw_standard_banner(w: int, h: int) -> Image.Image:
@@ -187,47 +264,41 @@ def draw_vesper_leaderboard(w: int, h: int, bust_path: Path) -> Image.Image:
     return im
 
 
-def draw_vesper_native(
-    w: int,
-    h: int,
-    bust_path: Path,
-    tagline: str | None = None,
-) -> Image.Image:
+def draw_vesper_native(w: int, h: int, bust_path: Path) -> Image.Image:
     im = Image.new("RGB", (w, h), BG)
     draw = ImageDraw.Draw(im)
     bar = max(4, w // 150)
     draw.rectangle((0, 0, bar, h), fill=ACCENT)
 
-    band_frac = 0.38 if w >= 600 else 0.42
-    band_h = max(int(h * band_frac), 32)
-    content_bottom = h - band_h
-    draw.line((bar, content_bottom, w, content_bottom), fill=ACCENT, width=2)
-    draw.rectangle((bar, content_bottom + 1, w, h), fill=BG)
-
-    pad = max(10, min(w, h) // 25)
+    pad = max(8, min(w, h) // 28)
     text_x = bar + pad
-    max_title_w = int(w * 0.55) if w >= 400 else w - text_x - pad
 
-    title_f = fit_text(draw, SITE, max_title_w, min(64, max(16, content_bottom // 6)), bold=True)
-    draw.text((text_x, pad), SITE, font=title_f, fill=WHITE)
+    target_h = h - 2 * pad
+    target_w = int(target_h * 3 / 4)
+    max_vesper_w = max(int(w * 0.46), int(w * 0.34))
+    if target_w > max_vesper_w:
+        target_w = max_vesper_w
+        target_h = int(target_w * 4 / 3)
 
-    if tagline and w >= 400:
-        tag_f = fit_text(draw, tagline, max_title_w, max(12, title_f.size - 4), bold=False)
-        draw.text((text_x, pad + title_f.size + 6), tagline, font=tag_f, fill=ACCENT)
+    vesper_x = w - pad - target_w
+    left_max_w = max(24, vesper_x - text_x - pad)
 
     if bust_path.is_file():
         bust = Image.open(bust_path).convert("RGB")
-        target_h = content_bottom - pad
-        target_w = int(target_h * 3 / 4)
-        if target_w > w // 2:
-            target_w = w // 2
-            target_h = int(target_w * 4 / 3)
         bust = bust.resize((target_w, target_h), Image.Resampling.LANCZOS)
-        x = w - target_w - pad
-        y = content_bottom - min(target_h, content_bottom - pad)
-        im.paste(bust, (x, max(pad, y)))
+        vesper_y = pad + max(0, (h - 2 * pad - target_h) // 2)
+        im.paste(bust, (vesper_x, vesper_y))
 
-    draw_motto_band(im, content_bottom + 1, h, compact=w < 600)
+    show_tagline = w >= 280 and h >= 120
+    draw_left_motto_column(
+        draw,
+        x=text_x,
+        y_top=pad,
+        y_bottom=h - pad,
+        max_width=left_max_w,
+        compact=w < 520,
+        show_tagline=show_tagline,
+    )
 
     return im
 
@@ -242,10 +313,7 @@ def render_mature_set() -> list[tuple[str, Image.Image]]:
         ("nsfwdroid-320x50.png", draw_vesper_leaderboard(320, 50, BUST_MATURE)),
         ("nsfwdroid-160x600.png", draw_standard_banner(160, 600)),
         ("nsfwdroid-300x600.png", draw_standard_banner(300, 600)),
-        (
-            "nsfwdroid-vesper-mature-1200x628.png",
-            draw_vesper_native(1200, 628, BUST_MATURE, "Curated itch.io & Steam listings"),
-        ),
+        ("nsfwdroid-vesper-mature-1200x628.png", draw_vesper_native(1200, 628, BUST_MATURE)),
     ]
 
 
@@ -257,23 +325,9 @@ def render_spicy_set() -> list[tuple[str, Image.Image]]:
             "nsfwdroid-spicy-728x90.png",
             draw_vesper_leaderboard(728, 90, BUST_SPICY),
         ),
-        (
-            "nsfwdroid-spicy-300x250.png",
-            draw_vesper_native(300, 250, BUST_SPICY, None),
-        ),
-        (
-            "nsfwdroid-spicy-1200x628.png",
-            draw_vesper_native(
-                1200,
-                628,
-                BUST_SPICY,
-                "18+ web & mobile games — itch.io & Steam",
-            ),
-        ),
-        (
-            "nsfwdroid-spicy-160x600.png",
-            draw_vesper_native(160, 600, BUST_SPICY, None),
-        ),
+        ("nsfwdroid-spicy-300x250.png", draw_vesper_native(300, 250, BUST_SPICY)),
+        ("nsfwdroid-spicy-1200x628.png", draw_vesper_native(1200, 628, BUST_SPICY)),
+        ("nsfwdroid-spicy-160x600.png", draw_vesper_native(160, 600, BUST_SPICY)),
     ]
 
 
