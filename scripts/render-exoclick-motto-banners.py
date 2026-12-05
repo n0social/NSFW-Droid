@@ -138,6 +138,16 @@ def draw_motto_band(
         y += chosen_font.size + line_gap
 
 
+def _text_x_centered(
+    draw: ImageDraw.ImageDraw,
+    col_x: int,
+    col_w: int,
+    line: str,
+    f: ImageFont.FreeTypeFont,
+) -> float:
+    return col_x + (col_w - draw.textlength(line, font=f)) / 2
+
+
 def draw_left_motto_column(
     draw: ImageDraw.ImageDraw,
     *,
@@ -148,20 +158,18 @@ def draw_left_motto_column(
     compact: bool,
     show_tagline: bool,
 ) -> None:
-    """White ALL CAPS motto fills the left column between site URL and tagline."""
+    """URL, centered white ALL CAPS motto, centered storefront tagline — left of Vesper."""
     pad_y = max(4, max_width // 30)
-    y = y_top
 
     title_f = fit_text(draw, SITE, max_width, min(64, max(14, max_width // 6)), bold=True)
-    draw.text((x, y), SITE, font=title_f, fill=WHITE)
-    y += title_f.size + pad_y
+    site_h = title_f.size + pad_y
 
     tag_block_h = 0
     tag_lines: list[str] = []
     tag_font = font(10, bold=False)
     if show_tagline:
-        tag_size = max(9, min(22, max_width // 14))
-        tag_font = fit_text(draw, STOREFRONT_TAGLINE, max_width, tag_size, bold=False)
+        tag_target = max(12, min(30, max_width // 9))
+        tag_font = fit_text(draw, STOREFRONT_TAGLINE, max_width, tag_target, bold=False)
         tag_lines = wrap_caps_lines(
             draw,
             STOREFRONT_TAGLINE,
@@ -169,18 +177,17 @@ def draw_left_motto_column(
             tag_font.size,
             bold=False,
         )
-        line_gap = max(2, tag_font.size // 5)
+        line_gap = max(2, tag_font.size // 4)
         tag_block_h = len(tag_lines) * (tag_font.size + line_gap) - line_gap + pad_y
 
-    motto_top = y
-    motto_bottom = y_bottom - tag_block_h
-    motto_h = max(0, motto_bottom - motto_top)
+    motto_h = max(0, (y_bottom - y_top) - site_h - tag_block_h)
     text = motto_caps(compact)
 
     chosen_font = font(10, bold=True)
     chosen_lines = [text]
     chosen_size = 10
-    for size in range(min(120, motto_h), 7, -1):
+    motto_cap = min(int(motto_h * 0.92), 84 if not compact else 56)
+    for size in range(max(8, motto_cap), 7, -1):
         f = font(size, bold=True)
         lines = wrap_caps_lines(draw, text, max_width, size, bold=True)
         line_gap = max(2, size // 10)
@@ -193,22 +200,40 @@ def draw_left_motto_column(
             break
 
     line_gap = max(2, chosen_size // 10)
-    block_h = len(chosen_lines) * (chosen_font.size + line_gap) - line_gap
-    extra = motto_h - block_h
-    if len(chosen_lines) > 1 and extra > 0:
-        line_gap += extra // (len(chosen_lines) - 1)
-        block_h = len(chosen_lines) * (chosen_font.size + line_gap) - line_gap
-    my = motto_top + max(0, (motto_h - block_h) // 2)
+    motto_block_h = len(chosen_lines) * (chosen_font.size + line_gap) - line_gap
+
+    total_h = site_h + motto_block_h + tag_block_h
+    y = y_top + max(0, (y_bottom - y_top - total_h) // 2)
+
+    draw.text(
+        (_text_x_centered(draw, x, max_width, SITE, title_f), y),
+        SITE,
+        font=title_f,
+        fill=WHITE,
+    )
+    y += site_h
+
+    my = y + max(0, (motto_h - motto_block_h) // 2)
     for line in chosen_lines:
-        draw.text((x, my), line, font=chosen_font, fill=WHITE)
+        draw.text(
+            (_text_x_centered(draw, x, max_width, line, chosen_font), my),
+            line,
+            font=chosen_font,
+            fill=WHITE,
+        )
         my += chosen_font.size + line_gap
 
     if show_tagline and tag_lines:
         ty = y_bottom - tag_block_h + pad_y // 2
-        line_gap = max(2, tag_font.size // 5)
+        tg = max(2, tag_font.size // 4)
         for line in tag_lines:
-            draw.text((x, ty), line, font=tag_font, fill=ACCENT)
-            ty += tag_font.size + line_gap
+            draw.text(
+                (_text_x_centered(draw, x, max_width, line, tag_font), ty),
+                line,
+                font=tag_font,
+                fill=ACCENT,
+            )
+            ty += tag_font.size + tg
 
 
 def draw_standard_banner(w: int, h: int) -> Image.Image:
