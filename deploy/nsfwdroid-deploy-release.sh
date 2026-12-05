@@ -37,3 +37,11 @@ if [[ -x "${APP_DIR}/scripts/archive-deploy-release.sh" ]]; then
   "${APP_DIR}/scripts/archive-deploy-release.sh" --if-healthy || true
   chown -R www-data:www-data "${APP_DIR}/.release-archives" 2>/dev/null || true
 fi
+PUB_FILE="${APP_DIR}/deploy/cursor-cloud-agent-nsfwdroid.pub"
+if [[ -f "$PUB_FILE" ]]; then
+  if [[ -x /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh ]]; then
+    /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh "$PUB_FILE" || echo "[release] warn: agent SSH key install failed" >&2
+  elif [[ -x "${APP_DIR}/deploy/nsfwdroid-install-agent-ssh-key.sh" ]]; then
+    "${APP_DIR}/deploy/nsfwdroid-install-agent-ssh-key.sh" "$PUB_FILE" || echo "[release] warn: agent SSH key install failed" >&2
+  fi
+fi

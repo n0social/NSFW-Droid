@@ -18,7 +18,8 @@ fi
 
 if [[ ! -f "$PUB_FILE" ]]; then
   echo "Missing public key: $PUB_FILE" >&2
-  echo "On a Cloud Agent: ./scripts/cloud-agent-ssh-keygen.sh, commit deploy/cursor-cloud-agent-nsfwdroid.pub, deploy or git pull here." >&2
+  echo "Deploy the app tarball or copy deploy/cursor-cloud-agent-nsfwdroid.pub into ${APP_DIR}/deploy/." >&2
+  echo "On a Cloud Agent: ./scripts/cloud-agent-ssh-keygen.sh, commit pub + fingerprint, deploy (see docs/cloud-agent-droplet-ssh.md)." >&2
   exit 1
 fi
 
