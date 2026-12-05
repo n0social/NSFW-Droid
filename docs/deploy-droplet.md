@@ -4,7 +4,7 @@
 **Droplet public IP:** `159.203.136.220`  
 **Your key on droplet:** `icollar-droplet` (for you from your laptop).
 
-**Cloud agent deploy key:** current public key is `deploy/cursor-cloud-agent-nsfwdroid.pub` (`cursor-cloud-agent-nsfwdroid`). Legacy key: `deploy/nsfwdroid-deploy.pub`.
+**Cloud agent deploy key:** current public key is `deploy/cursor-cloud-agent-nsfwdroid.pub` (`cursor-cloud-agent-nsfwdroid`); fingerprint in `deploy/cursor-cloud-agent-nsfwdroid.fingerprint`. **Permanent access:** [cloud-agent-droplet-ssh.md](cloud-agent-droplet-ssh.md). Legacy key: `deploy/nsfwdroid-deploy.pub`.
 
 ### Production droplet (NSFW Droid only)
 
