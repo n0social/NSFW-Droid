@@ -21,6 +21,10 @@ MOTTO = "#1 Site for NSFW Web & Mobile Gaming"
 MOTTO_COMPACT = "#1 NSFW Web & Mobile Gaming"
 
 
+def motto_caps(compact: bool = False) -> str:
+    return (MOTTO_COMPACT if compact else MOTTO).upper()
+
+
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     candidates = (
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -68,6 +72,68 @@ def wrap_motto(draw: ImageDraw.ImageDraw, max_width: int, size: int) -> list[str
     return lines or [MOTTO]
 
 
+def wrap_caps_lines(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    max_width: int,
+    size: int,
+    bold: bool = True,
+) -> list[str]:
+    words = text.split()
+    lines: list[str] = []
+    current = ""
+    f = font(size, bold=bold)
+    for word in words:
+        trial = f"{current} {word}".strip()
+        if draw.textlength(trial, font=f) <= max_width:
+            current = trial
+        else:
+            if current:
+                lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+    return lines or [text]
+
+
+def draw_motto_band(
+    im: Image.Image,
+    band_top: int,
+    band_bottom: int,
+    *,
+    compact: bool = False,
+) -> None:
+    draw = ImageDraw.Draw(im)
+    pad_x = max(8, im.width // 40)
+    pad_y = max(2, (band_bottom - band_top) // 18)
+    inner_w = im.width - 2 * pad_x
+    inner_h = band_bottom - band_top - 2 * pad_y
+    text = motto_caps(compact)
+
+    chosen_size = 10
+    chosen_lines: list[str] = [text]
+    chosen_font = font(10, bold=True)
+    for size in range(min(96, inner_h), 7, -1):
+        f = font(size, bold=True)
+        lines = wrap_caps_lines(draw, text, inner_w, size, bold=True)
+        line_gap = max(2, size // 12)
+        block_h = len(lines) * (f.size + line_gap) - line_gap
+        widest = max(draw.textlength(line, font=f) for line in lines)
+        if block_h <= inner_h and widest <= inner_w:
+            chosen_size = size
+            chosen_lines = lines
+            chosen_font = f
+            break
+
+    line_gap = max(2, chosen_size // 12)
+    block_h = len(chosen_lines) * (chosen_font.size + line_gap) - line_gap
+    y = band_top + pad_y + (inner_h - block_h) // 2
+    for line in chosen_lines:
+        lw = draw.textlength(line, font=chosen_font)
+        draw.text(((im.width - lw) / 2, y), line, font=chosen_font, fill=WHITE)
+        y += chosen_font.size + line_gap
+
+
 def draw_standard_banner(w: int, h: int) -> Image.Image:
     im = Image.new("RGB", (w, h), BG)
     draw = ImageDraw.Draw(im)
@@ -95,59 +161,73 @@ def draw_standard_banner(w: int, h: int) -> Image.Image:
 def draw_vesper_leaderboard(w: int, h: int, bust_path: Path) -> Image.Image:
     im = Image.new("RGB", (w, h), BG)
     draw = ImageDraw.Draw(im)
-    draw.line((0, h - 2, w, h - 2), fill=ACCENT, width=2)
 
-    bust_w = int(h * 0.95)
-    if bust_path.is_file():
+    band_h = max(int(h * 0.42), 24 if h > 60 else 18)
+    content_bottom = h - band_h - 1
+    draw.line((0, content_bottom, w, content_bottom), fill=ACCENT, width=2)
+    draw.rectangle((0, content_bottom + 1, w, h), fill=BG)
+
+    pad = max(6, w // 50)
+    site_f = fit_text(draw, SITE, w - 2 * pad, max(10, h // 7), bold=True)
+    draw.text((pad, pad), SITE, font=site_f, fill=WHITE)
+
+    bust_max_h = max(8, content_bottom - pad)
+    bust_w = min(int(bust_max_h * 0.85), w - 2 * pad)
+    if bust_path.is_file() and bust_max_h > 12:
         bust = Image.open(bust_path).convert("RGB")
         bust = bust.resize((bust_w, int(bust_w * 4 / 3)), Image.Resampling.LANCZOS)
-        crop = bust.crop((0, 0, bust_w, min(bust.height, h - 4)))
+        crop_h = min(bust.height, bust_max_h)
+        crop = bust.crop((0, 0, bust_w, crop_h))
         x = (w - bust_w) // 2
-        im.paste(crop, (x, 0))
+        y = max(pad, content_bottom - crop_h)
+        im.paste(crop, (x, y))
 
-    panel_h = max(22, h // 3)
-    draw.rectangle((0, h - panel_h - 2, w, h - 2), fill=BG)
-
-    pad = 10
-    max_w = w - 2 * pad
-    motif = MOTTO_COMPACT if w <= 400 else MOTTO
-    motto_f = fit_text(draw, motif, max_w, max(11, h // 7), bold=False)
-    mw = draw.textlength(motif, font=motto_f)
-    draw.text(((w - mw) / 2, h - panel_h + 2), motif, font=motto_f, fill=SUB)
-
-    site_f = fit_text(draw, SITE, max_w, max(13, h // 6), bold=True)
-    sw = draw.textlength(SITE, font=site_f)
-    draw.text(((w - sw) / 2, h - panel_h + motto_f.size + 6), SITE, font=site_f, fill=WHITE)
+    draw_motto_band(im, content_bottom + 1, h, compact=w <= 400)
 
     return im
 
 
-def draw_vesper_native(w: int, h: int, bust_path: Path, tagline: str | None = None) -> Image.Image:
+def draw_vesper_native(
+    w: int,
+    h: int,
+    bust_path: Path,
+    tagline: str | None = None,
+) -> Image.Image:
     im = Image.new("RGB", (w, h), BG)
     draw = ImageDraw.Draw(im)
-    draw.rectangle((0, 0, max(4, w // 150), h), fill=ACCENT)
+    bar = max(4, w // 150)
+    draw.rectangle((0, 0, bar, h), fill=ACCENT)
 
-    left_w = int(w * 0.44)
-    pad = max(12, w // 30)
-    title_f = fit_text(draw, SITE, left_w - 2 * pad, min(64, h // 8), bold=True)
-    draw.text((pad + 8, pad + 8), SITE, font=title_f, fill=WHITE)
+    band_frac = 0.38 if w >= 600 else 0.42
+    band_h = max(int(h * band_frac), 32)
+    content_bottom = h - band_h
+    draw.line((bar, content_bottom, w, content_bottom), fill=ACCENT, width=2)
+    draw.rectangle((bar, content_bottom + 1, w, h), fill=BG)
 
-    motto_size = max(14, min(32, h // 18))
-    lines = wrap_motto(draw, left_w - 2 * pad, motto_size)
-    y = pad + 8 + title_f.size + max(6, h // 50)
-    lf = font(motto_size, bold=False)
-    for line in lines:
-        draw.text((pad + 8, y), line, font=lf, fill=SUB)
-        y += lf.size + 4
-    if tagline:
-        draw.text((pad + 8, y + 6), tagline, font=font(max(12, motto_size - 6)), fill=ACCENT)
+    pad = max(10, min(w, h) // 25)
+    text_x = bar + pad
+    max_title_w = int(w * 0.55) if w >= 400 else w - text_x - pad
+
+    title_f = fit_text(draw, SITE, max_title_w, min(64, max(16, content_bottom // 6)), bold=True)
+    draw.text((text_x, pad), SITE, font=title_f, fill=WHITE)
+
+    if tagline and w >= 400:
+        tag_f = fit_text(draw, tagline, max_title_w, max(12, title_f.size - 4), bold=False)
+        draw.text((text_x, pad + title_f.size + 6), tagline, font=tag_f, fill=ACCENT)
 
     if bust_path.is_file():
         bust = Image.open(bust_path).convert("RGB")
-        target_h = h - 2 * pad
+        target_h = content_bottom - pad
         target_w = int(target_h * 3 / 4)
+        if target_w > w // 2:
+            target_w = w // 2
+            target_h = int(target_w * 4 / 3)
         bust = bust.resize((target_w, target_h), Image.Resampling.LANCZOS)
-        im.paste(bust, (w - target_w - pad, pad))
+        x = w - target_w - pad
+        y = content_bottom - min(target_h, content_bottom - pad)
+        im.paste(bust, (x, max(pad, y)))
+
+    draw_motto_band(im, content_bottom + 1, h, compact=w < 600)
 
     return im
 
