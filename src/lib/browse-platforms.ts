@@ -1,4 +1,4 @@
-import { siteName } from "@/lib/site";
+import { siteName, siteTagline } from "@/lib/site";
 
 /** Indexable `/browse?platform=` hub slugs (must match catalog `listing.platforms` values). */
 export const BROWSE_PLATFORM_HUBS: { slug: string; label: string; seoTitle: string }[] = [
@@ -38,5 +38,5 @@ export function browsePlatformHubIntro(label: string, platformSlug: string, tota
       ? "playable in the browser"
       : `for ${label}`;
 
-  return `${countPhrase} ${platformPhrase} on ${siteName}. Curated 18+ listings from itch.io, Steam, and partner stores — outbound links to official storefronts only.`;
+  return `${countPhrase} ${platformPhrase} on ${siteName} — ${siteTagline}. Curated listings from itch.io, Steam, and partner stores — outbound links to official storefronts only.`;
 }

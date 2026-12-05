@@ -182,12 +182,13 @@ export async function generateMetadata({
   if (!tagSlug && !platformSlug && !rail && !q && !vanilla && !catalogSort && page === 1) {
     return hubPageMetadata(
       path,
-      "Browse NSFW games",
+      "Browse NSFW web & mobile games",
       browseCatalogDefaultIntro(),
     );
   }
 
-  const title = page > 1 ? `Browse NSFW games · Page ${page}` : "Browse NSFW games";
+  const title =
+    page > 1 ? `Browse NSFW web & mobile games · Page ${page}` : "Browse NSFW web & mobile games";
   const metadata: Metadata = {
     title,
     alternates: { canonical: path },
