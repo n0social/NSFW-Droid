@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { browseCatalogPath } from "@/lib/browse-catalog-path";
 import { BROWSE_PLATFORM_HUBS } from "@/lib/browse-platforms";
+import { siteName, siteTagline } from "@/lib/site";
 
 /** Crawlable discovery copy on the home page (SSR). */
 export function HomeCatalogIntro() {
@@ -10,7 +11,7 @@ export function HomeCatalogIntro() {
       aria-label="About this catalog"
     >
       <p>
-        {`NSFW Droid is a curated 18+ game catalog — browse NSFW games for PC, Android, Mac, Linux, and browser, with outbound links to official itch.io and Steam storefronts.`}
+        {`${siteName} — ${siteTagline}. Browse curated titles for PC, Android, Mac, Linux, and browser, with outbound links to official itch.io and Steam storefronts.`}
       </p>
       <p className="mt-2 text-xs font-semibold text-[#F9A8D4]">
         Browse by platform:{" "}

@@ -22,7 +22,7 @@ Before appending Cloud Agent keys to `authorized_keys`, confirm you are on the r
 ```bash
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
 grep -q 'cursor-cloud-agent-nsfwdroid' ~/.ssh/authorized_keys 2>/dev/null || \
-  echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEss7C+90lWa6IjJLq+gBRSSzUZrT5Kx/6ZU9WDAkcIK cursor-cloud-agent-nsfwdroid' >> ~/.ssh/authorized_keys
+  echo 'restrict,port-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINPdHKnpLieZ7ipl6pE8QUV5b1S4JFNVJ/VktY5l5JBa cursor-cloud-agent-nsfwdroid' >> ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
 ```
 
