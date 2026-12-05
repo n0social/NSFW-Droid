@@ -12,7 +12,7 @@ python3 scripts/render-exoclick-motto-banners.py
 
 ## Spicy Vesper set (more revealing, 18+ campaigns)
 
-Source: `vesper-spicy-bust-3x4.jpg` (after-gate ecchi tier — same Vesper identity, more revealing outfit than mature storefront bust).
+Source: `vesper-spicy-bust-3x4.jpg` (after-gate ecchi tier — same Vesper identity, more revealing outfit than mature storefront bust). Vesper natives use a **bottom band** with the motto in **white ALL CAPS**; URL + optional tagline stay above the band.
 
 | File | Size |
 | --- | --- |
