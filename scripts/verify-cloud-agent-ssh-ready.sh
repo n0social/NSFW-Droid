@@ -33,9 +33,11 @@ elif [[ ! -f "$KEY" ]]; then
   fail "no private key — set CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY (see docs/cloud-agent-droplet-ssh.md)"
 fi
 
-secret_len="${#CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY:-}"
-if [[ -n "${CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY:-}" && "$secret_len" -lt 200 ]]; then
-  fail "CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY looks truncated (${secret_len} chars). Paste the full multiline private key file, not a doc example with \"…\" placeholders."
+if [[ -n "${CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY:-}" ]]; then
+  secret_len="${#CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY}"
+  if [[ "$secret_len" -lt 200 ]]; then
+    fail "CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY looks truncated (${secret_len} chars). Paste the full multiline private key file, not a doc example with \"…\" placeholders."
+  fi
 fi
 if grep -q $'…' "$KEY" 2>/dev/null; then
   fail "private key contains literal \"…\" — paste the real key from ~/.ssh/cursor-cloud-agent-nsfwdroid after keygen, not an abbreviated example"
