@@ -5,12 +5,15 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "marketing" / "exoclick"
 BUST_MATURE = OUT / "vesper-mature-bust-3x4.jpg"
 BUST_SPICY = OUT / "vesper-spicy-bust-3x4.jpg"
+COLLAGE_STRIP = OUT / "collage-strip-16x9.jpg"
+COLLAGE_TILES_DIR = OUT / "collage-tiles"
+COLLAGE_MANIFEST = COLLAGE_TILES_DIR / "manifest.json"
 
 BG = (20, 6, 28)
 ACCENT = (255, 77, 141)
@@ -292,6 +295,182 @@ def draw_vesper_leaderboard(w: int, h: int, bust_path: Path) -> Image.Image:
     return im
 
 
+def _load_collage_screen(*, tall: bool) -> Image.Image | None:
+    """Prefer per-tile images from manifest; fall back to bundled strip."""
+    tiles: list[Image.Image] = []
+    if COLLAGE_MANIFEST.is_file():
+        import json
+
+        data = json.loads(COLLAGE_MANIFEST.read_text(encoding="utf-8"))
+        names = data.get("tiles") or []
+        for name in names:
+            path = COLLAGE_TILES_DIR / str(name)
+            if path.is_file():
+                tiles.append(Image.open(path).convert("RGB"))
+    if not tiles:
+        if not COLLAGE_STRIP.is_file():
+            return None
+        strip = Image.open(COLLAGE_STRIP).convert("RGB")
+        panels = 3
+        pw = strip.width // panels
+        tiles = [
+            strip.crop((i * pw, 0, (i + 1) * pw if i < panels - 1 else strip.width, strip.height))
+            for i in range(panels)
+        ]
+    if tall:
+        stack = Image.new("RGB", (tiles[0].width, sum(t.height for t in tiles)), BG)
+        y = 0
+        for t in tiles:
+            stack.paste(t, (0, y))
+            y += t.height
+        return stack
+    if len(tiles) == 1:
+        return tiles[0]
+    gap = max(2, tiles[0].width // 80)
+    out_w = sum(t.width for t in tiles) + gap * (len(tiles) - 1)
+    out_h = max(t.height for t in tiles)
+    row = Image.new("RGB", (out_w, out_h), (12, 4, 18))
+    x = 0
+    for i, t in enumerate(tiles):
+        row.paste(t, (x, (out_h - t.height) // 2))
+        x += t.width + (gap if i < len(tiles) - 1 else 0)
+    return row
+
+
+def _paste_screen_in_phone(
+    im: Image.Image,
+    draw: ImageDraw.ImageDraw,
+    *,
+    phone_x: int,
+    phone_y: int,
+    phone_w: int,
+    phone_h: int,
+    screen: Image.Image,
+) -> None:
+    radius = max(8, phone_w // 24)
+    bezel = max(3, phone_w // 50)
+    body = (24, 8, 32)
+    draw.rounded_rectangle(
+        (phone_x, phone_y, phone_x + phone_w, phone_y + phone_h),
+        radius=radius,
+        fill=body,
+        outline=ACCENT,
+        width=max(1, phone_w // 200),
+    )
+    sx0 = phone_x + bezel
+    sy0 = phone_y + bezel
+    sx1 = phone_x + phone_w - bezel
+    sy1 = phone_y + phone_h - bezel
+    sw, sh = sx1 - sx0, sy1 - sy0
+    fitted = screen.copy()
+    fitted.thumbnail((sw, sh), Image.Resampling.LANCZOS)
+    px = sx0 + (sw - fitted.width) // 2
+    py = sy0 + (sh - fitted.height) // 2
+    im.paste(fitted, (px, py))
+    notch_w = max(12, phone_w // 5)
+    notch_h = max(3, phone_h // 28)
+    nx0 = phone_x + (phone_w - notch_w) // 2
+    draw.rounded_rectangle(
+        (nx0, phone_y + bezel // 2, nx0 + notch_w, phone_y + bezel // 2 + notch_h),
+        radius=notch_h // 2,
+        fill=(8, 2, 12),
+    )
+
+
+def draw_phone_collage_native(w: int, h: int, *, soften: str = "none") -> Image.Image:
+    """Left motto column + landscape phone with NSFW game-art collage on the right."""
+    im = Image.new("RGB", (w, h), BG)
+    draw = ImageDraw.Draw(im)
+    bar = max(4, w // 150)
+    draw.rectangle((0, 0, bar, h), fill=ACCENT)
+
+    pad = max(8, min(w, h) // 28)
+    text_x = bar + pad
+
+    tall = h > w
+    phone_h = h - 2 * pad
+    if tall:
+        phone_w = int(phone_h * 0.52)
+    else:
+        phone_w = int(phone_h * 2.05)
+    max_phone_w = max(int(w * 0.5), int(w * 0.38))
+    if phone_w > max_phone_w:
+        phone_w = max_phone_w
+        phone_h = int(phone_w / (0.52 if tall else 2.05))
+
+    phone_x = w - pad - phone_w
+    left_max_w = max(24, phone_x - text_x - pad)
+    phone_y = pad + max(0, (h - 2 * pad - phone_h) // 2)
+
+    screen = _load_collage_screen(tall=tall)
+    if screen is not None:
+        if soften == "soft":
+            screen = screen.filter(ImageFilter.GaussianBlur(radius=2))
+        elif soften == "pixelate":
+            small = screen.resize(
+                (max(1, screen.width // 10), max(1, screen.height // 10)),
+                Image.Resampling.BILINEAR,
+            )
+            screen = small.resize(screen.size, Image.Resampling.NEAREST)
+        _paste_screen_in_phone(
+            im,
+            draw,
+            phone_x=phone_x,
+            phone_y=phone_y,
+            phone_w=phone_w,
+            phone_h=phone_h,
+            screen=screen,
+        )
+
+    show_tagline = w >= 280 and h >= 120
+    draw_left_motto_column(
+        draw,
+        x=text_x,
+        y_top=pad,
+        y_bottom=h - pad,
+        max_width=left_max_w,
+        compact=w < 520,
+        show_tagline=show_tagline,
+    )
+    return im
+
+
+def draw_phone_collage_leaderboard(w: int, h: int) -> Image.Image:
+    im = Image.new("RGB", (w, h), BG)
+    draw = ImageDraw.Draw(im)
+    band_h = max(int(h * 0.42), 24 if h > 60 else 18)
+    content_bottom = h - band_h - 1
+    draw.line((0, content_bottom, w, content_bottom), fill=ACCENT, width=2)
+
+    pad = max(6, w // 50)
+    site_f = fit_text(draw, SITE, w // 2, max(10, h // 7), bold=True)
+    draw.text((pad, pad), SITE, font=site_f, fill=WHITE)
+
+    screen = _load_collage_screen(tall=False)
+    if screen is not None and content_bottom > pad + 8:
+        strip_h = content_bottom - 2 * pad
+        strip_w = min(w // 2, int(strip_h * 2.2))
+        ph = strip_h
+        pw = int(ph * 2.05)
+        if pw > strip_w:
+            pw = strip_w
+            ph = int(pw / 2.05)
+        px = w - pad - pw
+        py = pad + (content_bottom - pad - ph) // 2
+        _paste_screen_in_phone(
+            im,
+            draw,
+            phone_x=px,
+            phone_y=py,
+            phone_w=pw,
+            phone_h=ph,
+            screen=screen,
+        )
+
+    draw_motto_band(im, content_bottom + 1, h, compact=w <= 400)
+    return im
+
+
 def draw_vesper_native(w: int, h: int, bust_path: Path) -> Image.Image:
     im = Image.new("RGB", (w, h), BG)
     draw = ImageDraw.Draw(im)
@@ -345,6 +524,32 @@ def render_mature_set() -> list[tuple[str, Image.Image]]:
     ]
 
 
+def render_collage_set(*, soften: str = "none") -> list[tuple[str, Image.Image]]:
+    if not COLLAGE_STRIP.is_file() and not COLLAGE_MANIFEST.is_file():
+        raise SystemExit(
+            f"missing collage art: add {COLLAGE_STRIP.name} or {COLLAGE_MANIFEST}"
+        )
+    suffix = "" if soften == "none" else f"-{soften}"
+    return [
+        (
+            f"nsfwdroid-phone-collage-1200x628{suffix}.png",
+            draw_phone_collage_native(1200, 628, soften=soften),
+        ),
+        (
+            f"nsfwdroid-phone-collage-300x250{suffix}.png",
+            draw_phone_collage_native(300, 250, soften=soften),
+        ),
+        (
+            f"nsfwdroid-phone-collage-160x600{suffix}.png",
+            draw_phone_collage_native(160, 600, soften=soften),
+        ),
+        (
+            f"nsfwdroid-phone-collage-728x90{suffix}.png",
+            draw_phone_collage_leaderboard(728, 90),
+        ),
+    ]
+
+
 def render_spicy_set() -> list[tuple[str, Image.Image]]:
     if not BUST_SPICY.is_file():
         raise SystemExit(f"missing spicy source art: {BUST_SPICY}")
@@ -363,9 +568,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--set",
-        choices=("all", "mature", "spicy"),
+        choices=("all", "mature", "spicy", "collage", "collage-soft"),
         default="all",
         help="Which banner group to render (default: all)",
+    )
+    parser.add_argument(
+        "--collage-soften",
+        choices=("none", "soft", "pixelate"),
+        default="none",
+        help="Blur or pixelate game collage inside phone (mainstream inventory)",
     )
     args = parser.parse_args()
 
@@ -375,6 +586,11 @@ def main() -> None:
         jobs.extend(render_mature_set())
     if args.set in ("all", "spicy"):
         jobs.extend(render_spicy_set())
+    soften = args.collage_soften
+    if args.set == "collage-soft":
+        soften = "soft"
+    if args.set in ("all", "collage", "collage-soft"):
+        jobs.extend(render_collage_set(soften=soften))
 
     for name, image in jobs:
         path = OUT / name

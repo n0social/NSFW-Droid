@@ -2,12 +2,53 @@
 
 Traffic-buy banners for **https://www.nsfwdroid.com**. Destination URL is set in the ExoClick campaign type, not baked into these images (except `nsfwdroid.com` branding).
 
-**Motto (Dec 2025):** `#1 Site for NSFW Web & Mobile Gaming` — rendered on the standard and mature-Vesper sets below.
+**Motto (Dec 2025):** `#1 Site for NSFW Web & Mobile Gaming` — rendered on the standard, phone-collage, and character sets below.
 
 Regenerate after copy changes:
 
 ```bash
 python3 scripts/render-exoclick-motto-banners.py
+```
+
+## How NSFW can the right-side image be?
+
+ExoClick reviews every creative. Rules are **inventory-dependent** (always confirm in [advertiser guidelines](https://www.exoclick.com/) before scaling spend).
+
+| Tier | Right-side visual | Typical inventory | Notes |
+| --- | --- | --- | --- |
+| **A — Catalog phone (recommended)** | Landscape phone with **game cover collage** (your listings) | Adult + much mainstream | Communicates “mobile NSFW games” without mascot debate. Swap tiles via `collage-tiles/manifest.json`. |
+| **A‑soft** | Same, but **blurred** collage (`--set collage-soft`) | Mixed / SEXY-sensitive GEOs | Less punch; fewer publisher blocks. |
+| **B — Suggestive character** | Mature Vesper bust (bikini / jacket) | Adult-heavy; **SEXY** label on some mainstream | `nsfwdroid-vesper-mature-1200x628.png`. |
+| **C — Explicit character** | Spicy Vesper (ecchi, ahegao, etc.) | **Adult-only** zones you trust | High rejection / label risk on mixed traffic. Keep for tests, not default. |
+| **Text only** | No hero image | Safest broad reach | `nsfwdroid-standard-1200x628.png`. |
+
+**Hard lines (all tiers):** landing and site must stay **2257-compliant**; no banned extreme content; no celebrity/deepfake; no misleading “Play” buttons; banners **&lt; 150 KB** PNG; no faster-than-2s rotation. **Mainstream inventory:** no visible nudity (SEXY suggestive may still run with limits). **Adult inventory:** explicit game art on a phone screen is usually easier to justify than explicit mascot art — still must match landing age gate and catalog.
+
+**Practical recommendation:** lead first placement with **phone collage (tier A)** and your approved listing covers; keep Vesper sets for A/B on adult-only segments.
+
+## Phone collage set (default for new campaigns)
+
+Left column = same centered motto layout as Vesper native. Right = **horizontal phone** with game-art strip (bundled `collage-strip-16x9.jpg` or your tiles).
+
+| File | Size |
+| --- | --- |
+| `nsfwdroid-phone-collage-1200x628.png` | 1200×628 native |
+| `nsfwdroid-phone-collage-300x250.png` | 300×250 |
+| `nsfwdroid-phone-collage-728x90.png` | 728×90 |
+| `nsfwdroid-phone-collage-160x600.png` | 160×600 |
+| `nsfwdroid-phone-collage-soft-1200x628.png` | 1200×628 (softened collage) |
+
+```bash
+python3 scripts/render-exoclick-motto-banners.py --set collage
+python3 scripts/render-exoclick-motto-banners.py --set collage-soft
+```
+
+Replace strip with real covers:
+
+```bash
+# Edit assets/marketing/exoclick/collage-tiles/manifest.json → urls: ["https://...", ...]
+python3 scripts/sync-exoclick-collage-tiles.py
+python3 scripts/render-exoclick-motto-banners.py --set collage
 ```
 
 ## Spicy Vesper set (more revealing, 18+ campaigns)
