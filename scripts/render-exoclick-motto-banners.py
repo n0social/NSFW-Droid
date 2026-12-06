@@ -622,6 +622,14 @@ def render_collage_set(*, soften: str = "none") -> list[tuple[str, Image.Image]]
             f"nsfwdroid-phone-collage-728x90{suffix}.png",
             draw_phone_collage_leaderboard(728, 90),
         ),
+        (
+            f"nsfwdroid-phone-collage-300x500{suffix}.png",
+            draw_phone_collage_square(300, 500, soften=soften),
+        ),
+        (
+            f"nsfwdroid-phone-collage-900x250{suffix}.png",
+            draw_phone_collage_native(900, 250, soften=soften),
+        ),
     ]
 
 
@@ -669,8 +677,17 @@ def main() -> None:
 
     for name, image in jobs:
         path = OUT / name
-        image.save(path, optimize=True)
-        print("wrote", path, image.size)
+        if name.endswith("900x250.png") or name.endswith("900x250-soft.png"):
+            image.save(path, optimize=True)
+            jpg_path = path.with_suffix(".jpg")
+            image.convert("RGB").save(
+                jpg_path, "JPEG", quality=80, optimize=True
+            )
+            print("wrote", path, image.size)
+            print("wrote", jpg_path, image.size, f"({jpg_path.stat().st_size // 1024} KB JPEG)")
+        else:
+            image.save(path, optimize=True)
+            print("wrote", path, image.size)
 
     if args.set in ("all", "collage", "collage-soft"):
         _save_exoclick_native_jpegs(soften=soften)

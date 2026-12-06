@@ -102,9 +102,22 @@ Older generator drafts — replace with motto renders above when starting new zo
 | `vesper-mature-bust-3x4.jpg` | Mature Vesper bust for leaderboard + native layouts |
 | `nsfwdroid-key-art.jpg` | Standing key art (older size cuts) |
 
+## Which ExoClick campaign type to pick
+
+Your dashboard lists **campaign / zone types**, not our internal filenames. For this phone-collage creative:
+
+| Pick this in ExoClick | Upload | Notes |
+| --- | --- | --- |
+| **Native ad** | `nsfwdroid-phone-collage-exoclick-native-1x1.jpg` | Best match for motto + phone. Set image aspect **1:1** in the variation. Add title + brand + landing URL. |
+| **728x90** | `nsfwdroid-phone-collage-728x90.png` | Fixed leaderboard; exact pixels. |
+| **300x500** | `nsfwdroid-phone-collage-300x500.png` | Fixed medium tower. |
+| **900x250** | `nsfwdroid-phone-collage-900x250.png` | Large horizontal footer-style. |
+
+Skip for this static art (different specs): popunder, fullpage interstitial, direct link, email clicks, **vertical video / video**, push (**192×192** icon + **720×480** hero are separate assets).
+
 ## ExoClick upload
 
-1. Publisher dashboard → **Create campaign** → pick format matching file size.
+1. Advertiser dashboard → **Create campaign** → pick format matching file size.
 2. **Destination URL:** `https://www.nsfwdroid.com/` (or `/browse`, `/nsfw-web-mobile-gaming` for motto landing tests).
 3. Upload the matching PNG; enable age targeting per your account policy.
 4. Site-side serving (footer banner zones) is separate — see [exoclick-setup.md](exoclick-setup.md).
