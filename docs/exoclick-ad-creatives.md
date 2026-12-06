@@ -12,7 +12,7 @@ python3 scripts/render-exoclick-motto-banners.py
 
 ## Spicy Vesper set (more revealing, 18+ campaigns)
 
-Source: `vesper-spicy-bust-3x4.jpg` (after-gate ecchi tier — same Vesper identity, more revealing outfit than mature storefront bust). Vesper **native** layouts: URL + **white ALL CAPS motto** fill the **left** of the character; pink tagline: *Over hundreds of 18+ web & mobile games - itch.io | steam | nutaku* (set in `scripts/render-exoclick-motto-banners.py`).
+Source: `vesper-spicy-bust-3x4.jpg` (after-gate ecchi tier — same Vesper identity, more revealing outfit than mature storefront bust; gaming headphones + phone gameplay). Vesper **native** layouts: URL + **white ALL CAPS motto** fill the **left** of the character; pink tagline: *Over hundreds of 18+ web & mobile games - itch.io | steam | nutaku* (set in `scripts/render-exoclick-motto-banners.py`).
 
 | File | Size |
 | --- | --- |
