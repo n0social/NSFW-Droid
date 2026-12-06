@@ -25,6 +25,9 @@ MOTTO_COMPACT = "#1 NSFW Web & Mobile Gaming"
 STOREFRONT_TAGLINE = (
     "Over hundreds of 18+ web & mobile games - itch.io | steam | nutaku"
 )
+# ExoClick Native Recommendation Widget: 16:9, width/height each <= 900px, <= 150 KB JPEG.
+EXOCLICK_NATIVE_SIZE = (900, 506)
+EXOCLICK_NATIVE_JPEG_QUALITY = 85
 
 
 def motto_caps(compact: bool = False) -> str:
@@ -596,6 +599,18 @@ def main() -> None:
         path = OUT / name
         image.save(path, optimize=True)
         print("wrote", path, image.size)
+
+    if args.set in ("all", "collage", "collage-soft"):
+        suffix = "-soft" if soften != "none" else ""
+        native = draw_phone_collage_native(
+            EXOCLICK_NATIVE_SIZE[0],
+            EXOCLICK_NATIVE_SIZE[1],
+            soften=soften,
+        )
+        jpg = OUT / f"nsfwdroid-phone-collage-exoclick-native{suffix}.jpg"
+        native.save(jpg, "JPEG", quality=EXOCLICK_NATIVE_JPEG_QUALITY, optimize=True)
+        kb = jpg.stat().st_size // 1024
+        print("wrote", jpg, native.size, f"({kb} KB JPEG)")
 
 
 if __name__ == "__main__":

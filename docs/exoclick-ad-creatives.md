@@ -30,13 +30,14 @@ ExoClick reviews every creative. Rules are **inventory-dependent** (always confi
 
 Left column = same centered motto layout as Vesper native. Right = **horizontal phone** with game-art strip (bundled `collage-strip-16x9.jpg` or your tiles).
 
-| File | Size |
-| --- | --- |
-| `nsfwdroid-phone-collage-1200x628.png` | 1200×628 native |
-| `nsfwdroid-phone-collage-300x250.png` | 300×250 |
-| `nsfwdroid-phone-collage-728x90.png` | 728×90 |
-| `nsfwdroid-phone-collage-160x600.png` | 160×600 |
-| `nsfwdroid-phone-collage-soft-1200x628.png` | 1200×628 (softened collage) |
+| File | Size | Use |
+| --- | --- | --- |
+| **`nsfwdroid-phone-collage-exoclick-native.jpg`** | **900×506** (16:9, &lt;150 KB) | **ExoClick Native upload** |
+| `nsfwdroid-phone-collage-exoclick-native-soft.jpg` | 900×506 softened | Mixed / SEXY-sensitive GEOs |
+| `nsfwdroid-phone-collage-1200x628.png` | 1200×628 | Other networks (OG-style); **too large for ExoClick native** |
+| `nsfwdroid-phone-collage-300x250.png` | 300×250 | Display banner medium rectangle |
+| `nsfwdroid-phone-collage-728x90.png` | 728×90 | Display leaderboard |
+| `nsfwdroid-phone-collage-160x600.png` | 160×600 | Display skyscraper |
 
 ```bash
 python3 scripts/render-exoclick-motto-banners.py --set collage
