@@ -25,8 +25,10 @@ MOTTO_COMPACT = "#1 NSFW Web & Mobile Gaming"
 STOREFRONT_TAGLINE = (
     "Over hundreds of 18+ web & mobile games - itch.io | steam | nutaku"
 )
-# ExoClick Native Recommendation Widget: 16:9, width/height each <= 900px, <= 150 KB JPEG.
-EXOCLICK_NATIVE_SIZE = (900, 506)
+# ExoClick Native: each side <= 900px, 16:9 | 4:3 | 1:1, <= 150 KB JPEG (match UI to file).
+EXOCLICK_NATIVE_16X9 = (900, 506)
+EXOCLICK_NATIVE_4X3 = (900, 675)
+EXOCLICK_NATIVE_1X1 = (900, 900)
 EXOCLICK_NATIVE_JPEG_QUALITY = 85
 
 
@@ -438,6 +440,76 @@ def draw_phone_collage_native(w: int, h: int, *, soften: str = "none") -> Image.
     return im
 
 
+def draw_phone_collage_square(w: int, h: int, *, soften: str = "none") -> Image.Image:
+    """Stacked copy + phone for ExoClick 1:1 native (avoids center-crop of widescreen art)."""
+    if w != h:
+        return draw_phone_collage_native(w, h, soften=soften)
+    im = Image.new("RGB", (w, h), BG)
+    draw = ImageDraw.Draw(im)
+    bar = max(4, w // 150)
+    draw.rectangle((0, 0, bar, h), fill=ACCENT)
+
+    pad = max(10, w // 36)
+    text_x = bar + pad
+    max_text_w = w - text_x - pad
+    phone_top = int(h * 0.44)
+
+    draw_left_motto_column(
+        draw,
+        x=text_x,
+        y_top=pad,
+        y_bottom=phone_top - pad // 2,
+        max_width=max_text_w,
+        compact=True,
+        show_tagline=True,
+    )
+
+    phone_h = h - phone_top - pad
+    phone_w = min(max_text_w, int(phone_h * 2.05))
+    phone_x = text_x + (max_text_w - phone_w) // 2
+    phone_y = phone_top + max(0, (h - pad - phone_top - phone_h) // 2)
+
+    screen = _load_collage_screen(tall=False)
+    if screen is not None:
+        if soften == "soft":
+            screen = screen.filter(ImageFilter.GaussianBlur(radius=2))
+        elif soften == "pixelate":
+            small = screen.resize(
+                (max(1, screen.width // 10), max(1, screen.height // 10)),
+                Image.Resampling.BILINEAR,
+            )
+            screen = small.resize(screen.size, Image.Resampling.NEAREST)
+        _paste_screen_in_phone(
+            im,
+            draw,
+            phone_x=phone_x,
+            phone_y=phone_y,
+            phone_w=phone_w,
+            phone_h=phone_h,
+            screen=screen,
+        )
+    return im
+
+
+def _save_exoclick_native_jpegs(*, soften: str) -> None:
+    suffix = "-soft" if soften != "none" else ""
+    exports: tuple[tuple[str, tuple[int, int], str], ...] = (
+        (f"nsfwdroid-phone-collage-exoclick-native-16x9{suffix}.jpg", EXOCLICK_NATIVE_16X9, "wide"),
+        (f"nsfwdroid-phone-collage-exoclick-native-4x3{suffix}.jpg", EXOCLICK_NATIVE_4X3, "wide"),
+        (f"nsfwdroid-phone-collage-exoclick-native-1x1{suffix}.jpg", EXOCLICK_NATIVE_1X1, "square"),
+    )
+    for name, (nw, nh), layout in exports:
+        if layout == "square":
+            native = draw_phone_collage_square(nw, nh, soften=soften)
+        else:
+            native = draw_phone_collage_native(nw, nh, soften=soften)
+        jpg = OUT / name
+        quality = 78 if layout == "square" else EXOCLICK_NATIVE_JPEG_QUALITY
+        native.save(jpg, "JPEG", quality=quality, optimize=True)
+        kb = jpg.stat().st_size // 1024
+        print("wrote", jpg, native.size, f"({kb} KB JPEG)")
+
+
 def draw_phone_collage_leaderboard(w: int, h: int) -> Image.Image:
     im = Image.new("RGB", (w, h), BG)
     draw = ImageDraw.Draw(im)
@@ -601,16 +673,7 @@ def main() -> None:
         print("wrote", path, image.size)
 
     if args.set in ("all", "collage", "collage-soft"):
-        suffix = "-soft" if soften != "none" else ""
-        native = draw_phone_collage_native(
-            EXOCLICK_NATIVE_SIZE[0],
-            EXOCLICK_NATIVE_SIZE[1],
-            soften=soften,
-        )
-        jpg = OUT / f"nsfwdroid-phone-collage-exoclick-native{suffix}.jpg"
-        native.save(jpg, "JPEG", quality=EXOCLICK_NATIVE_JPEG_QUALITY, optimize=True)
-        kb = jpg.stat().st_size // 1024
-        print("wrote", jpg, native.size, f"({kb} KB JPEG)")
+        _save_exoclick_native_jpegs(soften=soften)
 
 
 if __name__ == "__main__":

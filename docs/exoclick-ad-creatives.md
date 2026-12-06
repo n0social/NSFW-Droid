@@ -32,8 +32,12 @@ Left column = same centered motto layout as Vesper native. Right = **horizontal 
 
 | File | Size | Use |
 | --- | --- | --- |
-| **`nsfwdroid-phone-collage-exoclick-native.jpg`** | **900×506** (16:9, &lt;150 KB) | **ExoClick Native upload** |
-| `nsfwdroid-phone-collage-exoclick-native-soft.jpg` | 900×506 softened | Mixed / SEXY-sensitive GEOs |
+| **`nsfwdroid-phone-collage-exoclick-native-1x1.jpg`** | **900×900** | **Native when UI aspect = 1:1** (most widgets — use this if you saw square crop) |
+| `nsfwdroid-phone-collage-exoclick-native-16x9.jpg` | 900×506 | Native when UI aspect = **16:9** |
+| `nsfwdroid-phone-collage-exoclick-native-4x3.jpg` | 900×675 | Native when UI aspect = **4:3** |
+| `*-soft.jpg` variants | same sizes | Softer collage for mixed traffic |
+
+**Important:** In ExoClick’s upload modal, the **aspect ratio you pick must match the file** (1:1 file + 1:1 selected). A 16:9 image with 1:1 selected center-crops and looks like “half the banner.” Set **anchor point** to left or bottom-left if crops still clip copy.
 | `nsfwdroid-phone-collage-1200x628.png` | 1200×628 | Other networks (OG-style); **too large for ExoClick native** |
 | `nsfwdroid-phone-collage-300x250.png` | 300×250 | Display banner medium rectangle |
 | `nsfwdroid-phone-collage-728x90.png` | 728×90 | Display leaderboard |
