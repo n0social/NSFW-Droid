@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveTargetSubreddit } from "./schedule.mjs";
+import { buildPollingCron, resolveTargetSubreddit } from "./schedule.mjs";
 
 describe("resolveTargetSubreddit", () => {
   it("prefers explicit setting over install subreddit", () => {
@@ -13,5 +13,11 @@ describe("resolveTargetSubreddit", () => {
 
   it("strips r/ prefix from setting", () => {
     expect(resolveTargetSubreddit("r/NSFWDroidHub", "")).toBe("NSFWDroidHub");
+  });
+});
+
+describe("buildPollingCron", () => {
+  it("maps 120 minutes to every 2 hours on the hour", () => {
+    expect(buildPollingCron(120)).toBe("0 */2 * * *");
   });
 });

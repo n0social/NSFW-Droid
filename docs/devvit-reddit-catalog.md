@@ -91,9 +91,22 @@ Uses `devvit.json` → `dev.subreddit: NSFWDroidHub`. Refresh the playtest URL D
 
 The motto and CTA strings match `siteTagline` and `DEFAULT_CATALOG_CTA_TEMPLATE` in the main site repo (`src/lib/site.ts`, `src/lib/social/compose.ts`).
 
-3. Save settings. Install/upgrade schedules a cron job + one warm-up run ~20s later.
+3. Save settings. Install/upgrade schedules a cron job, runs one **immediate** poll, and schedules another warm-up ~20s later.
 
 If the feed poll logs show `Missing targetSubreddit setting. Skipping run.`, either set **Target subreddit** to `NSFWDroidHub` and save (no reinstall), or upload a build that falls back to the install subreddit when that field is empty.
+
+### Troubleshooting (no posts)
+
+1. **Devvit portal → app → r/NSFWDroidHub → Logs** around install/upgrade. Look for:
+   - `[poll-catalog-feed] run started target=NSFWDroidHub`
+   - `Feed entries=` (should be &gt; 0)
+   - `Selected entries=` (first run should be 2 if max posts is 2)
+   - `submitPost ok` or `submitPost failed` / `Catalog feed request failed`
+   - `Scheduling with cron=0 */2 * * *` when poll interval is 120 minutes
+2. **Mod queue / spam** — link posts are submitted as the **app account**. Check **Mod Queue** and **Removed**; approve if AutoMod held them.
+3. **App permissions** — In sub **Community apps**, open the bot → ensure it can post (re-save mod permissions or reinstall if needed). Upload builds that request `permissions.reddit.scope: moderator` when Reddit prompts on upgrade.
+4. **`Selected entries=0`** with a checkpoint — Redis may think everything is caught up; wait for new catalog ingest or ask an agent about clearing the install’s dedupe key (last resort).
+5. **`submitComment failed (post kept)`** — Posts can still appear without the bot comment; fix is only needed for the comment body.
 
 ---
 
