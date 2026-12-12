@@ -17,9 +17,10 @@ These jobs are installed from `deploy/cron.d/` via `scripts/install-droplet-cron
 | **Every 5 min** | `nsfwdroid-watchdog` | `scripts/ensure-nsfwdroid.sh` | Restarts `nsfwdroid` if unit down or local `/api/health` fails; skips when weekly or catalog maintenance locks exist | On **failed** restart or **health still bad** after restart (deduped) |
 | **Every 5 min** | `nsfwdroid-caddy-watchdog` | `scripts/ensure-caddy.sh` | Restarts **Caddy** if the reverse-proxy unit is inactive | On **failed** restart or still inactive after restart (deduped) |
 | **Daily 06:00, 14:00, 22:00 UTC** | `nsfwdroid-ingest` | `catalog-maintenance.sh` → `catalog-ingest-cron.sh` | Brief stop/start around PGlite work (~minutes) | If `INGEST_ALERT_ZERO_NEW_RUNS` set and last N ingests added 0 candidates |
+| **Daily 10:00 UTC** | `nsfwdroid-sale-scan` | `sale-scan-cron.sh` → `catalog-maintenance.sh` → `scan-listing-sales.ts` | Brief stop/start. **Not** part of ingest. Marks itch/Steam discounts and clears them when the discount ends | No |
 | **Tue 02:00 UTC** | `nsfwdroid-maintenance-notice` | `scripts/maintenance-notice.sh` | Amber **banner** (site still up); `maintenanceNotice` on `/api/health` | Optional 1h warning before weekly window |
 | **Tue 03:00–04:00 UTC** | `nsfwdroid-weekly-maintenance` | `scripts/weekly-maintenance.sh` → `weekly-maintenance-inner.sh` | **Maintenance page** while `nsfwdroid` stopped (Caddy 502/503/504 path) | Start, failure, and success emails (daily keys) |
-| **Fri 21:00 America/New_York** | `nsfwdroid-weekly-newsletter` | `catalog-maintenance.sh` → `send-weekly-newsletter.ts` | Brief stop/start for PGlite | No ops mail (member newsletter only) |
+| **Fri 21:00 America/New_York** | `nsfwdroid-weekly-newsletter` | Hourly Saturday UTC; script sends only in that Eastern hour, then `catalog-maintenance.sh` → `send-weekly-newsletter.ts` | Brief stop/start for PGlite | On preflight or send failure (a recorded successful week does not alert) |
 | **Daily 07:15 UTC** | `nsfwdroid-gsc-sync` | `scripts/gsc-sync.ts` | None (reads GSC API, writes cache file) | No (see `/admin/search`; requires `GSC_SERVICE_ACCOUNT_JSON`) |
 
 ### Human-scheduled changes (DNS, deploy, maintenance)
@@ -33,6 +34,7 @@ Times in **America/New_York** (`NEWSLETTER_WEEKLY_TZ` / default site timezone). 
 | **Weekly maintenance** | **Mon ~11:00 PM – Tue ~12:00 AM** (Tue 03:00–04:00 **UTC**) | Full maintenance page; `nsfwdroid` stopped | DB/catalog work, risky deploys, long Caddy changes |
 | **Maintenance notice** | **Mon ~10:00 PM** (Tue 02:00 **UTC**) | Amber banner only | Communicate upcoming work |
 | **Ingest** | **~2:00 AM, ~10:00 AM, ~6:00 PM** Eastern (06:00 / 14:00 / 22:00 **UTC**) | Brief stop/start (~minutes) | Avoid overlapping manual deploys |
+| **Sale scan** | **~5:00 AM** Eastern (10:00 **UTC**) | Brief stop/start. Own cron, separate from ingest | Avoid overlapping manual deploys |
 | **Friday newsletter** | **Fri 9:00 PM** Eastern | Brief stop/start | Avoid if possible |
 
 **DNS / Cloudflare nameserver changes** can cause mixed resolver behavior for hours; prefer **late evening Eastern** or the **weekly maintenance** window. See [cloudflare.md](cloudflare.md).
@@ -52,12 +54,16 @@ When the ingest cron fires, the inner script (always via `catalog-maintenance.sh
 5. Optional social queue (`social-enqueue.ts` / `social-drain.ts`) when Mastodon/Pillowfort env flags are on
 6. `check-ingest-stale.sh` (ops email when configured)
 
+The sale scan is a different cron (`nsfwdroid-sale-scan`, 10:00 UTC). It does not run inside ingest. It reads itch’s on-sale RSS and Steam’s US `price_overview`, writes `listing.sale_percent`, and leaves a source alone if that source’s fetch fails. Cards then show the SALE chibi.
+
 ### Other automatic recovery (not cron)
 
 | Mechanism | Behavior |
 | --- | --- |
 | **systemd** `nsfwdroid.service` | `Restart=always` on crash/OOM; `ExecStartPre` removes stale `postmaster.pid` |
 | **Watchdog** | Stale PGlite lock cleanup + `systemctl restart` before emailing; clears **orphaned** `data/.catalog-maintenance.lock` when the PID is dead or the lock is older than `CATALOG_MAINT_LOCK_MAX_AGE_SEC` (default 2h) so ingest crashes do not leave the site down until manual restart |
+| **Release archive** | After healthy deploy: `archive-deploy-release.sh` → `.release-archives/` under the app dir (src + `.next` + lockfile; retain **3** by default). Pre-replace snapshot when health OK before tarball extract |
+| **Auto-rollback** | Optional (`AUTO_ROLLBACK=1`): after **24h** sustained unhealthy health (watchdog), `rollback-deploy-release.sh previous --ingest` once per outage — see [backups.md](backups.md) |
 
 There is **no GitHub Actions deploy** and **no auto-merge** to production. Merging to `main` updates the repo only until something runs `scripts/cloud-agent-deploy-droplet.sh` (or a human deploy on the droplet).
 
@@ -91,6 +97,9 @@ Without these, scripts **log and skip email**; outages may go unnoticed until yo
 | `ALERT_EMAIL_TRANSPORT` | `sendmail` (droplet Exim default) or `smtp` with `SMTP_*` |
 | `WATCHDOG_RESTART` | `1` (default) — `ensure-nsfwdroid.sh` restarts the app; `0` = alert only |
 | `CADDY_WATCHDOG_RESTART` | `1` (default) — `ensure-caddy.sh` restarts Caddy; `0` = alert only |
+| `AUTO_ROLLBACK` | `0` (default) — set `1` to restore previous release + ingest after sustained outage |
+| `AUTO_ROLLBACK_AFTER_HOURS` | `24` — unhealthy window before auto-rollback |
+| `DEPLOY_RETAIN_RELEASES` | `3` — lightweight release tarballs kept on disk |
 | Local Exim `sendmail` (default) **or** `SMTP_*` with `ALERT_EMAIL_TRANSPORT=smtp` | Delivery — see [deploy-droplet.md § Ops email alerts](deploy-droplet.md#ops-email-alerts) |
 
 Preflight on the droplet (no secrets printed): `./scripts/verify-droplet-ops-env.sh` then `./scripts/ops-alert-email-test.sh`.
@@ -109,10 +118,12 @@ Optional tuning: `ALERT_DEDUPE_MINUTES` (default 30), `INGEST_ALERT_ZERO_NEW_RUN
 
 ### Cloud Agent deploy (agent VM secrets, not on droplet)
 
+**Required for autonomous deploy/analytics:** [docs/cloud-agent-droplet-ssh.md](cloud-agent-droplet-ssh.md) — public key in git + tarball; private key only in Cursor environment secrets; droplet syncs on release via `nsfwdroid-install-agent-ssh-key.sh`.
+
 | Secret / var | Purpose |
 | --- | --- |
-| `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY` | SSH private key matching `deploy/cursor-cloud-agent-nsfwdroid.pub` |
-| `NSFWDROID_DEPLOY_SSH_USER` | `root` (legacy) or `nsfwdroid-deploy` after [non-root setup](deploy-droplet.md) |
+| `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY` | **Required.** SSH private key matching `deploy/cursor-cloud-agent-nsfwdroid.pub` (fingerprint in `deploy/cursor-cloud-agent-nsfwdroid.fingerprint`) |
+| `NSFWDROID_DEPLOY_SSH_USER` | Optional; defaults to `nsfwdroid-deploy`. Set `root` only during [SSH migration](deploy-droplet.md). |
 
 Production `NEXT_PUBLIC_*` for builds must be available to the agent at **build** time (typically sourced from droplet env or documented copies — never committed).
 
@@ -133,6 +144,7 @@ NSFW Droid does **not** send SMS or push notifications directly. All **automated
 | Source | Typical subject / key |
 | --- | --- |
 | `ensure-nsfwdroid.sh` | Watchdog could not restart; recovery incomplete (`watchdog-*`) |
+| `auto-rollback-deploy.sh` | Auto-rollback succeeded or failed (`auto-rollback-*`) |
 | `ensure-caddy.sh` | Caddy inactive; restart failed (`caddy-watchdog-*`) |
 | `weekly-maintenance.sh` | Weekly maintenance started / failed / complete (`weekly-maintenance-*`) |
 | `maintenance-notice.sh` | Optional Tuesday pre-window warning |

@@ -10,6 +10,7 @@ LOG_FILE="${NSFWDROID_WATCHDOG_LOG:-/var/log/nsfwdroid-watchdog.log}"
 CATALOG_DIR="$APP_DIR/data/catalog"
 WEEKLY_LOCK_FILE="$APP_DIR/data/.weekly-maintenance.lock"
 CATALOG_MAINT_LOCK_FILE="$APP_DIR/data/.catalog-maintenance.lock"
+OUTAGE_SINCE_FILE="$APP_DIR/data/.watchdog-outage-since"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="${NSFWDROID_ENV_FILE:-/etc/nsfwdroid.env}"
 
@@ -83,12 +84,24 @@ elif ! health_ok; then
   else reason="health check failed — $summary"; fi
 fi
 if [[ -z "$reason" ]]; then
+  rm -f "$OUTAGE_SINCE_FILE" "$APP_DIR/data/.auto-rollback-attempt"
   if [[ -x "$SCRIPT_DIR/check-ingest-overdue.sh" ]]; then
     "$SCRIPT_DIR/check-ingest-overdue.sh" || true
   fi
   exit 0
 fi
 if maintenance_lock_present; then log "skipping recovery; maintenance lock ($reason)"; exit 0; fi
+
+if [[ ! -f "$OUTAGE_SINCE_FILE" ]]; then
+  mkdir -p "$(dirname "$OUTAGE_SINCE_FILE")"
+  date -Is >"$OUTAGE_SINCE_FILE"
+fi
+if [[ -x "$SCRIPT_DIR/auto-rollback-deploy.sh" ]]; then
+  if "$SCRIPT_DIR/auto-rollback-deploy.sh"; then
+    log "auto-rollback handled recovery"
+    exit 0
+  fi
+fi
 
 detail=$(health_detail_for_alert)
 if [[ "$WATCHDOG_RESTART" == "0" ]]; then

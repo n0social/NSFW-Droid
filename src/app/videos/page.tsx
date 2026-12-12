@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { hubPageMetadata } from "@/lib/hub-page-metadata";
+import { siteName, siteTagline } from "@/lib/site";
 import { VideosPage } from "@/components/VideosPage";
 import { isAgeVerifiedRequest } from "@/lib/age-verified-server";
 import { BLUR_COVERS_COOKIE, parseBlurCovers } from "@/lib/cookies";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata = hubPageMetadata(
   "/videos",
   "Top videos",
-  "Outbound links to popular SFM and animation clips from SFM Compile. NSFW Droid does not host video files.",
+  `${siteTagline} Outbound links to popular SFM and animation clips from SFM Compile. ${siteName} does not host video files.`,
 );
 
 export default async function VideosRoutePage() {

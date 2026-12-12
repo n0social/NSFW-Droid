@@ -1,5 +1,6 @@
 import { CreatorsPage } from "@/components/CreatorsPage";
 import { hubPageMetadata } from "@/lib/hub-page-metadata";
+import { siteTagline } from "@/lib/site";
 import { isAgeVerifiedRequest } from "@/lib/age-verified-server";
 import { getPublishedListingCount } from "@/lib/listings";
 import { resolveThemeForRequest } from "@/lib/themes/preferences";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = hubPageMetadata(
   "/creators",
   "Creators",
-  "Curated outbound links to top adult game studios and notable NSFW titles on Steam, itch.io, Nutaku, and official sites. NSFW Droid does not host these games.",
+  `${siteTagline} Curated outbound links to top adult game studios and notable NSFW titles on Steam, itch.io, Nutaku, and official sites.`,
 );
 
 export default async function CreatorsRoutePage() {

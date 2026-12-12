@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
-import { siteName } from "@/lib/site";
+import { siteMetaDescription, siteName, siteTagline } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: siteName,
+    name: `${siteName} — ${siteTagline}`,
     short_name: siteName,
-    description:
-      "Browse mature games on itch.io, Steam, and partner stores. Outbound links only — purchases on official storefronts.",
+    description: siteMetaDescription,
     start_url: "/",
     scope: "/",
     display: "standalone",

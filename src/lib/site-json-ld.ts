@@ -1,4 +1,4 @@
-import { siteName, siteUrl } from "@/lib/site";
+import { siteMetaDescription, siteName, siteTagline, siteUrl } from "@/lib/site";
 
 /** Homepage WebSite graph node for rich results / entity clarity. */
 export function buildSiteWebSiteJsonLd(): Record<string, unknown> {
@@ -8,7 +8,7 @@ export function buildSiteWebSiteJsonLd(): Record<string, unknown> {
     name: siteName,
     url: siteUrl,
     inLanguage: "en-US",
-    description:
-      "Browse mature games on itch.io, Steam, and partner stores. Outbound links only — purchases on official storefronts.",
+    description: siteMetaDescription,
+    slogan: siteTagline,
   };
 }

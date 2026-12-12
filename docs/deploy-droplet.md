@@ -4,27 +4,25 @@
 **Droplet public IP:** `159.203.136.220`  
 **Your key on droplet:** `icollar-droplet` (for you from your laptop).
 
-**Cloud agent deploy key:** current public key is `deploy/cursor-cloud-agent-nsfwdroid.pub` (`cursor-cloud-agent-nsfwdroid`). Legacy key: `deploy/nsfwdroid-deploy.pub`.
+**Cloud agent deploy key:** current public key is `deploy/cursor-cloud-agent-nsfwdroid.pub` (`cursor-cloud-agent-nsfwdroid`); fingerprint in `deploy/cursor-cloud-agent-nsfwdroid.fingerprint`. **Permanent access:** [cloud-agent-droplet-ssh.md](cloud-agent-droplet-ssh.md). Legacy key: `deploy/nsfwdroid-deploy.pub`.
 
-### This droplet is NSFW Droid only (not Minnows)
+### Production droplet (NSFW Droid only)
 
-**Minnows** (`minnow.cloud`, `/opt/minnows`, hostname `Minnows`, etc.) is a **separate project and host**. Nothing Minnows-related belongs on this production box.
-
-| | NSFW Droid (this droplet) |
+| | This production host |
 | --- | --- |
 | Site | https://www.nsfwdroid.com |
 | Public IP | `159.203.136.220` |
 | App tree | `/var/www/nsfwdroid` |
 | Cloud Agent deploy | `./scripts/cloud-agent-deploy-droplet.sh` only |
 
-Before appending Cloud Agent keys to `authorized_keys`, confirm you are on the right server: `curl -s ifconfig.me` should print **`159.203.136.220`**, and `hostname` should match your NSFW Droid droplet — not Minnows. Do not copy Minnows paths, env files, or SSH keys onto this host.
+Before appending Cloud Agent keys to `authorized_keys`, confirm you are on the right server: `curl -s ifconfig.me` should print **`159.203.136.220`**, and the app tree should be **`/var/www/nsfwdroid`**. Do not copy unrelated projects’ env files or SSH keys onto this host.
 
 **Current production:** Cloud Agents default to **`NSFWDROID_DEPLOY_SSH_USER=root`** until you run the non-root setup below. While logged in as **root** with your existing key, append the agent public key:
 
 ```bash
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
 grep -q 'cursor-cloud-agent-nsfwdroid' ~/.ssh/authorized_keys 2>/dev/null || \
-  echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEss7C+90lWa6IjJLq+gBRSSzUZrT5Kx/6ZU9WDAkcIK cursor-cloud-agent-nsfwdroid' >> ~/.ssh/authorized_keys
+  echo 'restrict,port-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINPdHKnpLieZ7ipl6pE8QUV5b1S4JFNVJ/VktY5l5JBa cursor-cloud-agent-nsfwdroid' >> ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
 ```
 
@@ -40,7 +38,11 @@ chmod +x deploy/setup-droplet-deploy-user.sh
 
 That creates `nsfwdroid-deploy`, fixes app-dir ownership (`nsfwdroid-deploy:www-data`, `data/` stays `www-data`), installs sudoers + `/usr/local/sbin` helpers, and appends a **restricted** `authorized_keys` line (`restrict,port-forwarding`, no forwarding) for the agent key.
 
-Rotate or create keys on a Cloud Agent: `./scripts/cloud-agent-ssh-keygen.sh` (updates `deploy/cursor-cloud-agent-nsfwdroid.pub` and prints the constrained `authorized_keys` line). Store the matching **private** key as runtime secret `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY`. Verify with `./scripts/cloud-agent-ssh-setup.sh`; releases use `./scripts/cloud-agent-deploy-droplet.sh` (§4b).
+**Rotate / enable Cloud Agent SSH (preferred):** on a Cloud Agent, `./scripts/cloud-agent-enable-droplet-ssh.sh` (keygen + install public key on droplet when SSH works, plus secret instructions). Or `./scripts/cloud-agent-ssh-keygen.sh` then commit `deploy/cursor-cloud-agent-nsfwdroid.pub`.
+
+**On the droplet as root** after a new public key is in the app tree: `./scripts/install-droplet-cloud-agent-ssh-key.sh` (replaces old `cursor-cloud-agent-nsfwdroid` lines on `nsfwdroid-deploy`, strips legacy root entries). Requires `setup-droplet-deploy-user.sh` once so `nsfwdroid-deploy` may `sudo /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh`.
+
+Store the matching **private** key as runtime secret `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY`. Verify with `./scripts/cloud-agent-ssh-setup.sh`; releases use `./scripts/cloud-agent-deploy-droplet.sh` (§4b).
 
 The **private** key never leaves the agent VM and is **not** in git.
 
@@ -52,7 +54,7 @@ If the agent key is still only in **`/root/.ssh/authorized_keys`** (older setup)
 2. From a Cloud Agent, unset `NSFWDROID_DEPLOY_SSH_USER` (or set `NSFWDROID_DEPLOY_SSH_USER=nsfwdroid-deploy`), run `./scripts/cloud-agent-ssh-setup.sh` and a test deploy.
 3. When satisfied, **remove** the `cursor-cloud-agent-nsfwdroid` line from `/root/.ssh/authorized_keys` (human SSH via `icollar-droplet` stays on root).
 
-Until step 2 passes, Cloud Agent scripts default to **`NSFWDROID_DEPLOY_SSH_USER=root`** so root-based deploy keeps working.
+Cloud Agent scripts default to **`NSFWDROID_DEPLOY_SSH_USER=nsfwdroid-deploy`** after migration. Set `=root` only if step 2 has not passed yet.
 
 Manual `authorized_keys` line (same as `scripts/cloud-agent-authorized-keys-line.sh`):
 
@@ -167,7 +169,7 @@ Reliable pattern:
 3. Install production deps either:
    - **On droplet:** `cd /var/www/nsfwdroid && npm ci --omit=dev` (slow; needs swap), or
    - **From agent:** `npm ci --omit=dev` in a temp dir, `tar czf node_modules.tgz node_modules`, copy to `/var/www/nsfwdroid` (not `/tmp` if tmpfs is full), extract, `chown -R www-data:www-data node_modules`.
-4. `systemctl restart nsfwdroid` and verify `curl -sI http://localhost:3000` and `https://www.nsfwdroid.com`.
+4. While `nsfwdroid` is still stopped, run `npx --yes tsx scripts/db-migrate.ts` as `www-data`, then `systemctl start nsfwdroid`. Verify `curl -sI http://localhost:3000` and `https://www.nsfwdroid.com`. `cloud-agent-deploy-droplet.sh` does this before start. Starting the new build before the migration makes every catalog query fail on missing columns.
 
 ---
 
@@ -278,6 +280,19 @@ journalctl -u nsfwdroid -n 30 --no-pager
 
 Expect `[catalog-maintenance]` stop/start lines, JSON from `recycle-stale-listings.ts`, then ingest summary JSON with `itch` / `steam` counts.
 
+### Daily sale scan (separate from ingest)
+
+```bash
+cp deploy/cron.d/nsfwdroid-sale-scan /etc/cron.d/nsfwdroid-sale-scan
+chmod 644 /etc/cron.d/nsfwdroid-sale-scan
+touch /var/log/nsfwdroid-sale-scan.log
+chmod +x scripts/sale-scan-cron.sh
+```
+
+Or install every cron file with `./scripts/install-droplet-cron.sh`.
+
+Schedule: **10:00 UTC** (about **5:00 AM Eastern**). The job stops `nsfwdroid`, runs `scan-listing-sales.ts --apply`, and starts the app again. It does not run inside the 06:00 / 14:00 / 22:00 ingest. Log: `/var/log/nsfwdroid-sale-scan.log`. A dry run without writing is `npx tsx scripts/scan-listing-sales.ts` (still needs the catalog stopped).
+
 ### Weekly maintenance window (Tuesday, UTC)
 
 All scheduled times below are **UTC** (droplet default). This is **separate** from the 3× daily ingest — weekly work is deeper integrity (disk check, migrate, recycle, catalog counts). Full `ingest-all` stays on the daily cron unless you opt in (see below).
@@ -288,7 +303,7 @@ All scheduled times below are **UTC** (droplet default). This is **separate** fr
 | **Tue 02:00** | `nsfwdroid-maintenance-notice` | Writes `data/maintenance-notice.json` → **amber site banner** until 04:00; optional **ops email** (1h warning) |
 | **Tue 03:00** | `nsfwdroid-weekly-maintenance` | Stops `nsfwdroid` → visitors see Caddy **`maintenance.html`** (502/503/504 path); runs `weekly-maintenance-inner.sh` via `catalog-maintenance.sh`; **hard `/api/health` checks** after start; service back when checks pass, **no later than 04:00 UTC** |
 | **Daily 06:00, 14:00, 22:00** | `nsfwdroid-ingest` | Unchanged — migrate → recycle → `ingest-all` |
-| **Fri 21:00 US Eastern** | `nsfwdroid-weekly-newsletter` | Weekly member newsletter (`send-weekly-newsletter.ts`) when `NEWSLETTER_ENABLED=1` |
+| **Fri 21:00 US Eastern** | `nsfwdroid-weekly-newsletter` | Hourly Saturday UTC. The script sends only when `America/New_York` is Friday 21:xx (`send-weekly-newsletter.ts`, `NEWSLETTER_ENABLED=1`) |
 
 **Design:** Site is intentionally **down** (service stopped) for the weekly job. Work may finish in under an hour; the script still runs the full checklist and polls health before declaring success. If work runs long, the parent script sends **SIGTERM** at **04:00 UTC** so `catalog-maintenance.sh`’s exit trap can start `nsfwdroid` again.
 
@@ -332,6 +347,18 @@ The watchdog uses `scripts/ops-health-probe.sh` so **`status: degraded`** respon
 | `INGEST_ALERT_ZERO_NEW_RUNS` | After each ingest cron, `check-ingest-stale.sh` emails if the last N `ingest_all` runs added zero candidates (`0`/unset = off) |
 
 Weekly maintenance sets `data/.weekly-maintenance.lock` so the watchdog does **not** fight an intentional stop.
+
+### Deploy rollback (release archives)
+
+Each successful deploy archives **src + `.next` + lockfile** under `.release-archives/` (`DEPLOY_RETAIN_RELEASES`, default **3**). Cloud Agent deploy also snapshots a **healthy** tree **before** tarball extract (`--label pre-replace`).
+
+| Script | When |
+| --- | --- |
+| `scripts/archive-deploy-release.sh` | Post-health (deploy finish) or pre-replace if healthy |
+| `scripts/rollback-deploy-release.sh previous [--ingest]` | **Manual** restore on the droplet (root) |
+| `scripts/auto-rollback-deploy.sh` | Watchdog only if `AUTO_ROLLBACK=1` and outage ≥ `AUTO_ROLLBACK_AFTER_HOURS` |
+
+See [backups.md](backups.md). Enable auto-rollback only after at least one archive exists from a good deploy.
 
 **Exim relay smoke (weekly):** `weekly-maintenance-inner.sh` runs `scripts/ops-exim-relay-smoke-alert.sh` (wraps `exim-relay-smoke.sh`). Failures email with key `exim-relay-smoke-failed`. Log: `/var/log/nsfwdroid-exim-smoke.log`. Set `EXIM_RELAY_SMOKE_WEEKLY=0` to skip.
 

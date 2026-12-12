@@ -20,6 +20,28 @@ chown -R www-data:www-data "${APP_DIR}"
 rm -rf "${APP_DIR}/.next/server/route-cache" \
   "${APP_DIR}/.next/server/app/sitemap.xml.body" \
   "${APP_DIR}/.next/server/app/sitemap.xml.meta"
+# New listing columns must exist before the new server selects them.
+runuser -u www-data -- env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+  NPM_CONFIG_CACHE=/var/www/.npm \
+  bash -c "cd '${APP_DIR}' && npx --yes tsx scripts/db-migrate.ts"
 systemctl start nsfwdroid
 sleep 3
 curl -sfI http://127.0.0.1:3000/api/health | head -1
+WRAPPER="${APP_DIR}/deploy/nsfwdroid-deploy-sbin-wrapper.sh"
+if [[ -f "$WRAPPER" ]]; then
+  for name in nsfwdroid-deploy-stop.sh nsfwdroid-deploy-prepare-tarball.sh nsfwdroid-deploy-release.sh; do
+    install -m 755 "$WRAPPER" "/usr/local/sbin/${name}"
+  done
+fi
+if [[ -x "${APP_DIR}/scripts/archive-deploy-release.sh" ]]; then
+  "${APP_DIR}/scripts/archive-deploy-release.sh" --if-healthy || true
+  chown -R www-data:www-data "${APP_DIR}/.release-archives" 2>/dev/null || true
+fi
+PUB_FILE="${APP_DIR}/deploy/cursor-cloud-agent-nsfwdroid.pub"
+if [[ -f "$PUB_FILE" ]]; then
+  if [[ -x /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh ]]; then
+    /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh "$PUB_FILE" || echo "[release] warn: agent SSH key install failed" >&2
+  elif [[ -x "${APP_DIR}/deploy/nsfwdroid-install-agent-ssh-key.sh" ]]; then
+    "${APP_DIR}/deploy/nsfwdroid-install-agent-ssh-key.sh" "$PUB_FILE" || echo "[release] warn: agent SSH key install failed" >&2
+  fi
+fi

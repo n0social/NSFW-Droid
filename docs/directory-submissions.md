@@ -64,7 +64,7 @@ Copy this table into your notes or add rows here when you submit.
 
 Use when a directory **already lists NSFW games or game catalogs** and you want to suggest **NSFW Droid**. Customize the bracketed parts; keep the factual claims accurate.
 
-**Subject:** Suggestion: NSFW Droid — 18+ game catalog (link-out, not a tube site)
+**Subject:** Suggestion: NSFW Droid — #1 Site for NSFW Web & Mobile Gaming (link-out, not a tube site)
 
 ```text
 Hello [Editor name or “team”],
@@ -72,7 +72,7 @@ Hello [Editor name or “team”],
 I’m writing to suggest NSFW Droid for your [games / adult games / hentai games] section, if you maintain a list of NSFW game catalogs.
 
 What we are:
-• https://www.nsfwdroid.com — a curated 18+ game catalog (mobile & web) that links players to official store pages (itch.io, Steam, and similar). We do not host video or game binaries.
+• https://www.nsfwdroid.com — #1 Site for NSFW Web & Mobile Gaming: a curated catalog (mobile & web) that links players to official store pages (itch.io, Steam, and similar). We do not host video or game binaries.
 • Age verification on entry; affiliate relationships are disclosed on-site: https://www.nsfwdroid.com/affiliate
 • Public game pages for discovery and SEO, e.g. [https://www.nsfwdroid.com/game/ONE-LIVE-SLUG]
 

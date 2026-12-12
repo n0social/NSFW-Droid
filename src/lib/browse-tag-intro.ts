@@ -1,4 +1,4 @@
-import { siteName } from "@/lib/site";
+import { siteName, siteTagline } from "@/lib/site";
 
 /** Short crawlable copy for `/browse?tag=` hub pages (SSR). */
 export function browseTagHubIntro(label: string, total: number): string {
@@ -12,5 +12,5 @@ export function browseTagHubIntro(label: string, total: number): string {
         ? "1 catalog title"
         : `${count.toLocaleString("en-US")} catalog titles`;
 
-  return `${countPhrase} tagged “${display}” on ${siteName}. Browse curated 18+ games and tools from itch.io and Steam.`;
+  return `${countPhrase} tagged “${display}” on ${siteName}. ${siteTagline} — NSFW web and mobile games and tools from itch.io and Steam.`;
 }

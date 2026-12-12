@@ -6,6 +6,7 @@
 
 **Agents should know:**
 
+- **Droplet SSH (required):** Every Cloud Agent environment must have secret **`CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY`** matching `deploy/cursor-cloud-agent-nsfwdroid.pub`. Run `./scripts/cloud-agent-ssh-setup.sh` or `./scripts/verify-cloud-agent-ssh-ready.sh` before deploy/analytics. Full setup: [docs/cloud-agent-droplet-ssh.md](docs/cloud-agent-droplet-ssh.md). Droplet has **no git** — install the public key with `sudo /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh`, not `git pull`.
 - Production is a **DigitalOcean droplet**; releases use [docs/deploy-droplet.md](docs/deploy-droplet.md) §4b — `./scripts/cloud-agent-deploy-droplet.sh` (not CI auto-deploy).
 - Droplet **cron** (`deploy/cron.d/`) runs ingest 3×/day UTC, watchdog every 5 min, Tuesday maintenance, optional Friday newsletter — details in autonomous-ops.
 - After merging changes under `deploy/cron.d/`, run `./scripts/cloud-agent-droplet-install-cron.sh` or have the owner run `install-droplet-cron.sh` on the box.
@@ -23,6 +24,17 @@ Keep chat summaries scannable (headers, bullets, PR numbers). Do not put secrets
 
 ## Deploy
 
-Production droplet: see `docs/deploy-droplet.md` (§4b tarball release via `scripts/cloud-agent-deploy-droplet.sh`). **Minnows/minnow.cloud is a different host** — never deploy or install Minnows paths on the NSFW Droid droplet (`159.203.136.220`, `/var/www/nsfwdroid`).
+Production droplet: see `docs/deploy-droplet.md` (§4b tarball release via `scripts/cloud-agent-deploy-droplet.sh`). Production is only **`159.203.136.220`** / `/var/www/nsfwdroid` (https://www.nsfwdroid.com) — confirm the host before deploy or SSH key changes.
 
 After deploy, verify `https://www.nsfwdroid.com/api/health`. If the PR touched cron or systemd/Caddy deploy files, call out the extra manual steps from [docs/autonomous-ops.md](docs/autonomous-ops.md).
+
+## Merch shop (paused)
+
+The **NSFW Droid merch shop** (`/shop`, `/design/shop`, shop canvases) is **not** a Cursor Published App. Checkout is not live; the owner paused storefront work.
+
+**Agents must not:**
+- Call `publish-app` for shop routes, shop mockups, or a standalone “NSFW Droid Shop” app.
+- Create or refresh shop **canvases** unless the owner explicitly asks for shop UI work.
+- Nudge the owner to publish/unpublish shop in Cursor chat (no publish pills or preview links in summaries).
+
+Catalog `/shop` on nsfwdroid.com stays `noindex` until the owner reopens storefront work.

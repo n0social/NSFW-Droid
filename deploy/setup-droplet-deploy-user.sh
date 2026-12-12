@@ -19,17 +19,23 @@ if ! id "$DEPLOY_USER" &>/dev/null; then
   useradd --create-home --shell /bin/bash "$DEPLOY_USER"
   echo "Created user ${DEPLOY_USER}"
 fi
+# /etc/nsfwdroid.env is root:www-data mode 640 — deploy user needs group read for Cloud Agent builds.
+usermod -aG www-data "$DEPLOY_USER"
 
 install -d -m 755 /usr/local/sbin
-install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-stop.sh" /usr/local/sbin/nsfwdroid-deploy-stop.sh
-install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-release.sh" /usr/local/sbin/nsfwdroid-deploy-release.sh
+install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-sbin-wrapper.sh" /usr/local/sbin/nsfwdroid-deploy-stop.sh
+install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-sbin-wrapper.sh" /usr/local/sbin/nsfwdroid-deploy-prepare-tarball.sh
+install -m 755 "${SCRIPT_DIR}/nsfwdroid-deploy-sbin-wrapper.sh" /usr/local/sbin/nsfwdroid-deploy-release.sh
 install -m 755 "${SCRIPT_DIR}/nsfwdroid-install-droplet-cron.sh" /usr/local/sbin/nsfwdroid-install-droplet-cron.sh
+install -m 755 "${SCRIPT_DIR}/nsfwdroid-install-agent-ssh-key.sh" /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh
 
 cat > /etc/sudoers.d/nsfwdroid-deploy <<'EOF'
 Defaults:nsfwdroid-deploy !requiretty
 nsfwdroid-deploy ALL=(root) NOPASSWD: /usr/local/sbin/nsfwdroid-deploy-stop.sh
+nsfwdroid-deploy ALL=(root) NOPASSWD: /usr/local/sbin/nsfwdroid-deploy-prepare-tarball.sh
 nsfwdroid-deploy ALL=(root) NOPASSWD: /usr/local/sbin/nsfwdroid-deploy-release.sh
 nsfwdroid-deploy ALL=(root) NOPASSWD: /usr/local/sbin/nsfwdroid-install-droplet-cron.sh
+nsfwdroid-deploy ALL=(root) NOPASSWD: /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh
 EOF
 chmod 440 /etc/sudoers.d/nsfwdroid-deploy
 visudo -cf /etc/sudoers.d/nsfwdroid-deploy

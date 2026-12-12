@@ -18,19 +18,29 @@ REMOTE_UPLOAD_DIR="${REMOTE_UPLOAD_DIR:-${REMOTE_ROOT}/.deploy-upload}"
 if [[ "$DEPLOY_USER" == "root" ]]; then
   REMOTE_FINISH="chown -R www-data:www-data .
 rm -rf .next/server/route-cache .next/server/app/sitemap.xml.body .next/server/app/sitemap.xml.meta
+runuser -u www-data -- env PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NPM_CONFIG_CACHE=/var/www/.npm npx --yes tsx scripts/db-migrate.ts
 systemctl start nsfwdroid
 sleep 3
-curl -sfI http://127.0.0.1:3000/api/health | head -1"
+curl -sfI http://127.0.0.1:3000/api/health | head -1
+chmod +x scripts/archive-deploy-release.sh 2>/dev/null || true
+./scripts/archive-deploy-release.sh --if-healthy || true"
 else
   REMOTE_FINISH="sudo /usr/local/sbin/nsfwdroid-deploy-release.sh"
 fi
 
 cd "$ROOT_DIR"
 
+echo "Installing dependencies (full tree for build)..."
+npm ci
+
 echo "Building Next.js app with production NEXT_PUBLIC_* from droplet..."
 # shellcheck source=cloud-agent-load-droplet-public-env.sh
 source "${SCRIPT_DIR}/cloud-agent-load-droplet-public-env.sh"
 npm run build
+
+DEPLOY_COMMIT="$(git rev-parse HEAD)"
+printf '%s\n' "$DEPLOY_COMMIT" > .deploy-commit
+printf '%s\n' "$DEPLOY_COMMIT" > .deploy-sha
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 SRC_TAR="/tmp/nsfwdroid-src-${STAMP}.tgz"
@@ -38,7 +48,7 @@ NM_TAR="/tmp/nsfwdroid-node_modules-${STAMP}.tgz"
 
 tar czf "$SRC_TAR" \
   --exclude=node_modules \
-  --exclude='data/catalog' \
+  --exclude='data' \
   --exclude=.git \
   -C "$ROOT_DIR" .
 
@@ -52,20 +62,24 @@ scp "$SRC_TAR" "$NM_TAR" "${HOST_ALIAS}:${REMOTE_UPLOAD_DIR}/"
 
 if [[ "$DEPLOY_USER" == "root" ]]; then
   REMOTE_STOP="systemctl stop nsfwdroid || true"
+  REMOTE_PREPARE=""
 else
   REMOTE_STOP="sudo /usr/local/sbin/nsfwdroid-deploy-stop.sh"
+  REMOTE_PREPARE="sudo /usr/local/sbin/nsfwdroid-deploy-prepare-tarball.sh || sudo /usr/local/sbin/nsfwdroid-deploy-stop.sh"
 fi
 
 ssh "${HOST_ALIAS}" bash -s <<EOF
 set -euo pipefail
 cd "${REMOTE_ROOT}"
 ${REMOTE_STOP}
+${REMOTE_PREPARE}
 SRC="${REMOTE_UPLOAD_DIR}/$(basename "$SRC_TAR")"
 NM="${REMOTE_UPLOAD_DIR}/$(basename "$NM_TAR")"
 tar xzf "\$SRC"
 tar xzf "\$NM"
 rm -f "\$SRC" "\$NM"
 ${REMOTE_FINISH}
+sudo /usr/local/sbin/nsfwdroid-install-droplet-cron.sh || echo "warn: install-droplet-cron failed (re-run via sudo on droplet)"
 EOF
 
 echo "Deploy finished. Verify: curl -sI https://www.nsfwdroid.com/api/health"

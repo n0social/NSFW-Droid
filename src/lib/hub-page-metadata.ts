@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { siteName } from "@/lib/site";
+import { seoKeywordsWith, siteName } from "@/lib/site";
 
 function hubTitleLabel(title: Metadata["title"]): string {
   if (typeof title === "string") return title;
@@ -14,6 +14,7 @@ export function hubPageMetadata(
   path: string,
   title: Metadata["title"],
   description: string,
+  extraKeywords: readonly string[] = [],
 ): Metadata {
   const label = hubTitleLabel(title);
   const openGraphTitle = label.includes(siteName) ? label : `${label} · ${siteName}`;
@@ -21,6 +22,7 @@ export function hubPageMetadata(
   return {
     title,
     description,
+    keywords: seoKeywordsWith(...extraKeywords),
     alternates: { canonical: path },
     openGraph: {
       title: openGraphTitle,
