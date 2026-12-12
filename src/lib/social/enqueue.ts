@@ -35,7 +35,7 @@ export async function enqueueSocialForNewListings(
     enqueued: 0,
     skippedIneligible: 0,
     skippedExisting: 0,
-    byPlatform: { mastodon: 0, pillowfort: 0, reddit: 0 },
+    byPlatform: { mastodon: 0, pillowfort: 0, reddit: 0, bluesky: 0 },
   };
 
   if (!platforms.length) return result;
@@ -91,6 +91,7 @@ export async function enqueueSocialForNewListings(
     mastodon: 0,
     pillowfort: 0,
     reddit: 0,
+    bluesky: 0,
   };
 
   for (const listing of candidateListings) {

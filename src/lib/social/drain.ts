@@ -7,6 +7,8 @@ import {
   countSocialPostedToday,
 } from "@/lib/social/enqueue";
 import {
+  blueskyAttachCover,
+  isBlueskySocialEnabled,
   isMastodonSocialEnabled,
   isPillowfortSocialEnabled,
   isRedditSocialEnabled,
@@ -17,6 +19,7 @@ import {
   socialRedditMaxPerDay,
   type SocialPlatform,
 } from "@/lib/social/config";
+import { postBlueskyStatus } from "@/lib/social/bluesky";
 import { postMastodonStatus } from "@/lib/social/mastodon";
 import { resolveRedditSubreddit, submitRedditLinkPost } from "@/lib/social/reddit";
 
@@ -52,6 +55,7 @@ export async function drainSocialOutbox(
       mastodon: { posted: 0, failed: 0, skipped: 0 },
       pillowfort: { posted: 0, failed: 0, skipped: 0 },
       reddit: { posted: 0, failed: 0, skipped: 0 },
+      bluesky: { posted: 0, failed: 0, skipped: 0 },
     },
   };
 
@@ -125,6 +129,12 @@ export async function drainSocialOutbox(
       continue;
     }
 
+    if (platform === "bluesky" && !isBlueskySocialEnabled() && !dryRun) {
+      result.skipped += 1;
+      result.byPlatform.bluesky.skipped += 1;
+      continue;
+    }
+
     try {
       const payload = payloadFromRow(row.payload);
       let externalId: string;
@@ -138,6 +148,12 @@ export async function drainSocialOutbox(
         const subreddit = resolveRedditSubreddit(row.postTarget ?? "");
         const post = await submitRedditLinkPost(payload, {
           subreddit,
+          dryRun,
+        });
+        externalId = post.id;
+      } else if (platform === "bluesky") {
+        const post = await postBlueskyStatus(payload, {
+          attachCover: blueskyAttachCover(),
           dryRun,
         });
         externalId = post.id;

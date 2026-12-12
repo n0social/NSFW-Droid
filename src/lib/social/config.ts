@@ -1,4 +1,4 @@
-export type SocialPlatform = "mastodon" | "pillowfort" | "reddit";
+export type SocialPlatform = "mastodon" | "pillowfort" | "reddit" | "bluesky";
 
 function parseEnvBool(value: string | undefined, defaultValue = false): boolean {
   if (value === undefined || value === "") return defaultValue;
@@ -13,7 +13,32 @@ export function isSocialEnqueueEnabled(): boolean {
   if (isMastodonSocialEnabled()) return true;
   if (isPillowfortSocialEnabled()) return true;
   if (isRedditSocialEnabled()) return true;
+  if (isBlueskySocialEnabled()) return true;
   return parseEnvBool(process.env.SOCIAL_MASTODON_ENQUEUE, false);
+}
+
+export function isBlueskySocialEnabled(): boolean {
+  return (
+    parseEnvBool(process.env.SOCIAL_BLUESKY_ENABLED, false) &&
+    Boolean(blueskyIdentifier()) &&
+    Boolean(process.env.BLUESKY_APP_PASSWORD?.trim())
+  );
+}
+
+export function blueskyIdentifier(): string {
+  const handle = process.env.BLUESKY_HANDLE?.trim();
+  if (handle) return handle;
+  return process.env.BLUESKY_IDENTIFIER?.trim() ?? "";
+}
+
+export function blueskyServiceUrl(): string {
+  const raw = process.env.BLUESKY_SERVICE_URL?.trim().replace(/\/$/, "");
+  return raw || "https://bsky.social";
+}
+
+/** Attach listing cover image to Bluesky posts. Set to 0 to disable. */
+export function blueskyAttachCover(): boolean {
+  return parseEnvBool(process.env.BLUESKY_ATTACH_COVER, true);
 }
 
 export function isMastodonSocialEnabled(): boolean {
@@ -122,6 +147,13 @@ export function activeSocialPlatforms(): SocialPlatform[] {
     parseEnvBool(process.env.SOCIAL_ENQUEUE_ENABLED, false)
   ) {
     platforms.push("reddit");
+  }
+  if (
+    isBlueskySocialEnabled() ||
+    parseEnvBool(process.env.SOCIAL_BLUESKY_ENQUEUE, false) ||
+    parseEnvBool(process.env.SOCIAL_ENQUEUE_ENABLED, false)
+  ) {
+    platforms.push("bluesky");
   }
   return platforms;
 }

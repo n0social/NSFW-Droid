@@ -1,5 +1,7 @@
 # Social posting — Mastodon (Fediverse) & Pillowfort
 
+**Bluesky:** see [social-bluesky.md](social-bluesky.md) (same outbox, AT Protocol).
+
 Product direction: promote **new catalog listings** (and optionally video items) with **one post per item**, chained after ingest, linking to `https://www.nsfwdroid.com/game/{slug}` (or `/videos`). Not a replacement for the weekly newsletter (that stays analytics top-6).
 
 ## Fediverse = mostly Mastodon for us
@@ -151,6 +153,11 @@ SOCIAL_MAX_PER_INGEST=3
 SOCIAL_MAX_PER_DAY=15
 MASTODON_ATTACH_COVER=1
 
+# Bluesky (see social-bluesky.md)
+SOCIAL_BLUESKY_ENABLED=0
+BLUESKY_HANDLE=nsfwdroid.bsky.social
+BLUESKY_APP_PASSWORD=
+
 # Pillowfort (later)
 PILLOWFORT_ENABLED=0
 # PILLOWFORT_SESSION_COOKIE=     # only if Pillowfort approves automation
@@ -181,7 +188,7 @@ Local compose check: `npx tsx scripts/test-social-compose.ts`.
 | Channel | Role |
 | --- | --- |
 | **Newsletter** | Friday 9pm ET, top 6 by 7-day views + weighted clicks |
-| **Mastodon / Pillowfort** | Discovery drip for **new** games (and optional videos) |
+| **Mastodon / Bluesky / Pillowfort** | Discovery drip for **new** games (and optional videos) |
 | **Telegram** | Not in scope unless you add a channel later for subscribers |
 | **X/Twitter** | Out of scope unless soft weekly promo later |
 
