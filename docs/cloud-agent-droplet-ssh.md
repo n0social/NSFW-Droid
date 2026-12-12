@@ -62,6 +62,10 @@ Or: `./scripts/verify-cloud-agent-ssh-ready.sh`
 
 `deploy/nsfwdroid-deploy-release.sh` re-runs `nsfwdroid-install-agent-ssh-key.sh` after each successful release so the droplet always matches the `.pub` in the deployed tarball.
 
+### Prepare-before-tar invariant (nsfwdroid-deploy)
+
+For releases over SSH as `nsfwdroid-deploy`, `scripts/cloud-agent-deploy-droplet.sh` **stops** the app, then runs **`sudo /usr/local/sbin/nsfwdroid-deploy-prepare-tarball.sh`** (ownership reset so the deploy user can extract tarballs). **Tar extract must not run** if prepare fails — the app would stay stopped with a half-updated tree (**502**). The deploy script aborts on prepare failure and attempts `systemctl start nsfwdroid`. The `/usr/local/sbin/*` helpers delegate to `deploy/*.sh` via `nsfwdroid-deploy-sbin-wrapper.sh` (runs non-executable targets with `bash` as a safety net).
+
 ## Key rotation
 
 Only when the private key is compromised or lost:

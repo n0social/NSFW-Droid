@@ -61,18 +61,20 @@ ssh "${HOST_ALIAS}" "mkdir -p '${REMOTE_UPLOAD_DIR}'"
 scp "$SRC_TAR" "$NM_TAR" "${HOST_ALIAS}:${REMOTE_UPLOAD_DIR}/"
 
 if [[ "$DEPLOY_USER" == "root" ]]; then
-  REMOTE_STOP="systemctl stop nsfwdroid || true"
-  REMOTE_PREPARE=""
+  REMOTE_PRE_TAR="systemctl stop nsfwdroid || true"
 else
-  REMOTE_STOP="sudo /usr/local/sbin/nsfwdroid-deploy-stop.sh"
-  REMOTE_PREPARE="sudo /usr/local/sbin/nsfwdroid-deploy-prepare-tarball.sh || sudo /usr/local/sbin/nsfwdroid-deploy-stop.sh"
+  REMOTE_PRE_TAR='sudo /usr/local/sbin/nsfwdroid-deploy-stop.sh
+if ! sudo /usr/local/sbin/nsfwdroid-deploy-prepare-tarball.sh; then
+  echo "ERROR: nsfwdroid-deploy-prepare-tarball.sh failed; aborting deploy (not extracting tarballs)." >&2
+  sudo systemctl start nsfwdroid 2>/dev/null || true
+  exit 1
+fi'
 fi
 
 ssh "${HOST_ALIAS}" bash -s <<EOF
 set -euo pipefail
 cd "${REMOTE_ROOT}"
-${REMOTE_STOP}
-${REMOTE_PREPARE}
+${REMOTE_PRE_TAR}
 SRC="${REMOTE_UPLOAD_DIR}/$(basename "$SRC_TAR")"
 NM="${REMOTE_UPLOAD_DIR}/$(basename "$NM_TAR")"
 tar xzf "\$SRC"

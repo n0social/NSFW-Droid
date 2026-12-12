@@ -12,9 +12,13 @@ fi
 name="$(basename "$0")"
 target="${APP_DIR}/deploy/${name}"
 
-if [[ ! -x "$target" ]]; then
+if [[ ! -f "$target" ]]; then
   echo "Missing ${target} — deploy the app tree first." >&2
   exit 1
 fi
 
-exec "$target" "$@"
+if [[ -x "$target" ]]; then
+  exec "$target" "$@"
+fi
+
+exec bash "$target" "$@"
