@@ -1,0 +1,27 @@
+{
+  "name": "nsfwdroid-catalog-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Devvit bot: poll NSFW Droid catalog feed and post new games to r/NSFWDroidHub",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --watch",
+    "test": "vitest run",
+    "upload": "npm run build && npx devvit upload",
+    "playtest": "npm run build && npx devvit playtest r/NSFWDroidHub"
+  },
+  "dependencies": {
+    "@devvit/reddit": "0.14.1",
+    "@devvit/redis": "0.14.1",
+    "@devvit/scheduler": "0.14.1",
+    "@devvit/server": "0.14.1",
+    "@devvit/settings": "0.14.1"
+  },
+  "devDependencies": {
+    "devvit": "0.14.1",
+    "esbuild": "0.28.2",
+    "vitest": "4.1.11"
+  },
+  "license": "UNLICENSED"
+}

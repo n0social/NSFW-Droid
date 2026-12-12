@@ -183,8 +183,8 @@ All Reddit sitewide rules and the [Content Policy](https://www.redditinc.com/pol
 
 ---
 
-## After rules are live — bot wiring
+## After rules are live — catalog posts
 
-1. Bot account is **moderator** on r/NSFWDroidHub.  
-2. Droplet: `REDDIT_HOME_SUBREDDIT=NSFWDroidHub` (see [social-reddit.md](social-reddit.md)).  
-3. Dry-run, then enable posting — bot does **not** edit these rules unless we add a separate bootstrap script with your approval.
+**Recommended (no Reddit OAuth app):** [devvit-reddit-catalog.md](devvit-reddit-catalog.md) — install the Devvit app on this sub.
+
+**Optional:** Droplet OAuth bot — [social-reddit.md](social-reddit.md) (only if prefs/apps works; do not run both at high volume).

@@ -36,6 +36,7 @@
     "test-browse-catalog-path": "tsx scripts/test-browse-catalog-path.ts",
     "test-hub-page-metadata": "tsx scripts/test-hub-page-metadata.ts",
     "test-default-og-metadata": "tsx scripts/test-default-og-metadata.ts",
+    "test:reddit-catalog-feed": "tsx scripts/test-reddit-catalog-feed.ts",
     "test:public-post-csrf": "tsx scripts/test-public-post-csrf.ts",
     "test:security-headers": "tsx scripts/test-security-headers.ts",
     "test:password-policy": "tsx scripts/test-password-policy.ts",

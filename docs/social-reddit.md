@@ -1,6 +1,8 @@
-# Reddit posting (planned automation)
+# Reddit posting
 
-**Status:** Phase 1 code behind env flags — **off by default**. Pair with the same ingest → outbox → drain pattern as [social-mastodon-pillowfort.md](social-mastodon-pillowfort.md).
+**Primary (no OAuth app):** [devvit-reddit-catalog.md](devvit-reddit-catalog.md) — Devvit app on **r/NSFWDroidHub** polls `/api/feeds/reddit-catalog`.
+
+**Optional (OAuth):** Phase 1 droplet code behind env flags — **off by default**. Same ingest → outbox → drain as [social-mastodon-pillowfort.md](social-mastodon-pillowfort.md). Use only if Reddit approves prefs/apps for your account; otherwise use Devvit, not both at high volume.
 
 **Strategy:** [@nsfwdroid Mastodon](https://mastodon.social/@nsfwdroid) is a low-risk discovery beacon. **Reddit is higher risk:** subs ban self-promo, sitewide spam rules are strict, and a blast bot can burn the account in a day. We automate **your home sub** first; **other subs** only from an **explicit allowlist** with low daily caps.
 
