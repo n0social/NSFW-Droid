@@ -68,3 +68,15 @@ function pickHashtags(title: string): string[] {
 export function formatPillowfortBody(payload: SocialPostPayload): string {
   return formatMastodonStatus(payload);
 }
+
+/** Reddit link post — title max 300 chars. */
+export function formatRedditLinkPost(payload: SocialPostPayload): {
+  title: string;
+  url: string;
+} {
+  const suffix = " · NSFW Droid";
+  let title = payload.title.trim();
+  const max = 300 - suffix.length;
+  if (title.length > max) title = `${title.slice(0, max - 1)}…`;
+  return { title: `${title}${suffix}`, url: payload.url };
+}

@@ -2,16 +2,23 @@ import { asc, eq } from "drizzle-orm";
 import type { CatalogDb } from "@/db";
 import { socialOutbox } from "@/db/schema";
 import type { SocialPostPayload } from "@/lib/social/compose";
-import { countSocialPostedToday } from "@/lib/social/enqueue";
+import {
+  countRedditCrosspostsPostedToday,
+  countSocialPostedToday,
+} from "@/lib/social/enqueue";
 import {
   isMastodonSocialEnabled,
   isPillowfortSocialEnabled,
+  isRedditSocialEnabled,
   isSocialDryRun,
   mastodonAttachCover,
+  redditMaxCrosspostsPerDay,
   socialMaxPerDay,
+  socialRedditMaxPerDay,
   type SocialPlatform,
 } from "@/lib/social/config";
 import { postMastodonStatus } from "@/lib/social/mastodon";
+import { resolveRedditSubreddit, submitRedditLinkPost } from "@/lib/social/reddit";
 
 export type SocialDrainResult = {
   processed: number;
@@ -44,6 +51,7 @@ export async function drainSocialOutbox(
     byPlatform: {
       mastodon: { posted: 0, failed: 0, skipped: 0 },
       pillowfort: { posted: 0, failed: 0, skipped: 0 },
+      reddit: { posted: 0, failed: 0, skipped: 0 },
     },
   };
 
@@ -58,11 +66,30 @@ export async function drainSocialOutbox(
     result.processed += 1;
     const platform = row.platform as SocialPlatform;
 
+    const dayCap =
+      platform === "reddit" ? socialRedditMaxPerDay() : socialMaxPerDay();
     const postedToday = await countSocialPostedToday(db, platform);
-    if (postedToday >= socialMaxPerDay()) {
+    if (postedToday >= dayCap) {
       result.skipped += 1;
       result.byPlatform[platform].skipped += 1;
       continue;
+    }
+
+    if (platform === "reddit") {
+      const postTarget = row.postTarget ?? "";
+      if (postTarget) {
+        const crossToday = await countRedditCrosspostsPostedToday(db);
+        if (crossToday >= redditMaxCrosspostsPerDay()) {
+          result.skipped += 1;
+          result.byPlatform.reddit.skipped += 1;
+          continue;
+        }
+      }
+      if (!isRedditSocialEnabled() && !dryRun) {
+        result.skipped += 1;
+        result.byPlatform.reddit.skipped += 1;
+        continue;
+      }
     }
 
     if (platform === "pillowfort") {
@@ -104,6 +131,13 @@ export async function drainSocialOutbox(
       if (platform === "mastodon") {
         const post = await postMastodonStatus(payload, {
           attachCover: mastodonAttachCover(),
+          dryRun,
+        });
+        externalId = post.id;
+      } else if (platform === "reddit") {
+        const subreddit = resolveRedditSubreddit(row.postTarget ?? "");
+        const post = await submitRedditLinkPost(payload, {
+          subreddit,
           dryRun,
         });
         externalId = post.id;

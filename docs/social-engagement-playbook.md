@@ -41,7 +41,7 @@ You are **not** forgetting to “do social.” You only need to remember what **
 | **Newsletter forward** | Subscriber shares an issue | Double opt-in list on site |
 | **Adult directory listings** | Someone finds you on a “best NSFW games” / catalog list | Manual outreach — [directory-submissions.md](directory-submissions.md) |
 
-**Not in scope for you:** following accounts, replying, boosting, Discord/Reddit campaigns, or “building community” on Mastodon. Those can help **if** you ever want them; they are **not** required for this strategy.
+**Not in scope for you (by default):** following accounts, replying, boosting, or “building community” on Mastodon. **Reddit automation** is optional and higher-risk — see [social-reddit.md](social-reddit.md) (home sub + allowlist only; off until you enable env).
 
 **Honest expectation:** Inbound-only on Mastodon is **slow** (few followers, hashtag noise). The main job of the account is a **steady, legitimate catalog signal** — not viral growth. Traffic you care about should lean on **site + SEO + newsletter + store outbound clicks**, with Mastodon as a free extra surface.
 

@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ne, or, sql } from "drizzle-orm";
 import type { CatalogDb } from "@/db";
 import { listings, socialOutbox } from "@/db/schema";
 import {
@@ -10,6 +10,7 @@ import {
   activeSocialPlatforms,
   socialEnqueueWindowHours,
   socialMaxPerIngest,
+  socialOutboxTargets,
   type SocialPlatform,
 } from "@/lib/social/config";
 
@@ -34,13 +35,17 @@ export async function enqueueSocialForNewListings(
     enqueued: 0,
     skippedIneligible: 0,
     skippedExisting: 0,
-    byPlatform: { mastodon: 0, pillowfort: 0 },
+    byPlatform: { mastodon: 0, pillowfort: 0, reddit: 0 },
   };
 
   if (!platforms.length) return result;
 
   const existingRows = await db
-    .select({ listingId: socialOutbox.listingId, platform: socialOutbox.platform })
+    .select({
+      listingId: socialOutbox.listingId,
+      platform: socialOutbox.platform,
+      postTarget: socialOutbox.postTarget,
+    })
     .from(socialOutbox)
     .where(
       or(
@@ -49,7 +54,7 @@ export async function enqueueSocialForNewListings(
     );
 
   const existingKeys = new Set(
-    existingRows.map((r) => `${r.listingId}:${r.platform}`),
+    existingRows.map((r) => `${r.listingId}:${r.platform}:${r.postTarget ?? ""}`),
   );
 
   const candidateListings = await db
@@ -85,6 +90,7 @@ export async function enqueueSocialForNewListings(
   const countsByPlatform: Record<SocialPlatform, number> = {
     mastodon: 0,
     pillowfort: 0,
+    reddit: 0,
   };
 
   for (const listing of candidateListings) {
@@ -115,23 +121,26 @@ export async function enqueueSocialForNewListings(
     for (const platform of platforms) {
       if (countsByPlatform[platform] >= maxPerPlatform) continue;
 
-      const key = `${listing.id}:${platform}`;
-      if (existingKeys.has(key)) {
-        result.skippedExisting += 1;
-        continue;
+      for (const postTarget of socialOutboxTargets(platform)) {
+        const key = `${listing.id}:${platform}:${postTarget}`;
+        if (existingKeys.has(key)) {
+          result.skippedExisting += 1;
+          continue;
+        }
+
+        await db.insert(socialOutbox).values({
+          listingId: listing.id,
+          platform,
+          postTarget,
+          status: "pending",
+          payload,
+        });
+
+        existingKeys.add(key);
+        countsByPlatform[platform] += 1;
+        result.byPlatform[platform] += 1;
+        result.enqueued += 1;
       }
-
-      await db.insert(socialOutbox).values({
-        listingId: listing.id,
-        platform,
-        status: "pending",
-        payload,
-      });
-
-      existingKeys.add(key);
-      countsByPlatform[platform] += 1;
-      result.byPlatform[platform] += 1;
-      result.enqueued += 1;
     }
 
     const allFull = platforms.every((p) => countsByPlatform[p] >= maxPerPlatform);
@@ -139,6 +148,23 @@ export async function enqueueSocialForNewListings(
   }
 
   return result;
+}
+
+export async function countRedditCrosspostsPostedToday(db: CatalogDb): Promise<number> {
+  const startOfDay = new Date();
+  startOfDay.setUTCHours(0, 0, 0, 0);
+  const rows = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(socialOutbox)
+    .where(
+      and(
+        eq(socialOutbox.platform, "reddit"),
+        eq(socialOutbox.status, "posted"),
+        gte(socialOutbox.postedAt, startOfDay),
+        ne(socialOutbox.postTarget, ""),
+      ),
+    );
+  return Number(rows[0]?.count ?? 0);
 }
 
 export async function countSocialPostedToday(
