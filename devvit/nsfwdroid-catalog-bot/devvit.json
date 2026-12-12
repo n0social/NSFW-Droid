@@ -1,0 +1,62 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "nsfwdroid-catalog-bot",
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "triggers": {
+    "onAppInstall": "/internal/on-app-install",
+    "onAppUpgrade": "/internal/on-app-upgrade"
+  },
+  "scheduler": {
+    "tasks": {
+      "poll-catalog-feed": {
+        "endpoint": "/internal/scheduler/poll-catalog-feed"
+      }
+    }
+  },
+  "settings": {
+    "subreddit": {
+      "feedUrl": {
+        "type": "string",
+        "label": "Catalog JSON feed URL"
+      },
+      "targetSubreddit": {
+        "type": "string",
+        "label": "Target subreddit (default: install sub)"
+      },
+      "pollMinutes": {
+        "type": "number",
+        "label": "Poll interval (minutes, 15–360)"
+      },
+      "maxPostsPerRun": {
+        "type": "number",
+        "label": "Max link posts per run"
+      },
+      "maxDedupeTrack": {
+        "type": "number",
+        "label": "Remember this many posted game IDs"
+      },
+      "titleSuffix": {
+        "type": "string",
+        "label": "Title suffix (e.g. · NSFW Droid)"
+      }
+    }
+  },
+  "permissions": {
+    "http": {
+      "enable": true,
+      "domains": ["www.nsfwdroid.com", "nsfwdroid.com"]
+    },
+    "redis": true,
+    "reddit": true
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --watch"
+  },
+  "dev": {
+    "subreddit": "NSFWDroidHub"
+  }
+}

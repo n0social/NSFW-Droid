@@ -1,4 +1,4 @@
-export type SocialPlatform = "mastodon" | "pillowfort";
+export type SocialPlatform = "mastodon" | "pillowfort" | "reddit";
 
 function parseEnvBool(value: string | undefined, defaultValue = false): boolean {
   if (value === undefined || value === "") return defaultValue;
@@ -12,6 +12,7 @@ export function isSocialEnqueueEnabled(): boolean {
   if (parseEnvBool(process.env.SOCIAL_ENQUEUE_ENABLED, false)) return true;
   if (isMastodonSocialEnabled()) return true;
   if (isPillowfortSocialEnabled()) return true;
+  if (isRedditSocialEnabled()) return true;
   return parseEnvBool(process.env.SOCIAL_MASTODON_ENQUEUE, false);
 }
 
@@ -25,6 +26,50 @@ export function isMastodonSocialEnabled(): boolean {
 
 export function isPillowfortSocialEnabled(): boolean {
   return parseEnvBool(process.env.PILLOWFORT_ENABLED, false);
+}
+
+export function isRedditSocialEnabled(): boolean {
+  return (
+    parseEnvBool(process.env.REDDIT_ENABLED, false) &&
+    Boolean(process.env.REDDIT_CLIENT_ID?.trim()) &&
+    Boolean(process.env.REDDIT_CLIENT_SECRET?.trim()) &&
+    Boolean(process.env.REDDIT_REFRESH_TOKEN?.trim()) &&
+    Boolean(redditHomeSubreddit())
+  );
+}
+
+export function redditHomeSubreddit(): string {
+  return (process.env.REDDIT_HOME_SUBREDDIT ?? "NSFWDroidHub")
+    .trim()
+    .replace(/^r\//i, "");
+}
+
+/** Extra subs (allowlist). Home sub is always enqueued separately. */
+export function redditCrosspostSubreddits(): string[] {
+  const raw = process.env.REDDIT_CROSSPOST_SUBREDDITS?.trim();
+  if (!raw) return [];
+  const home = redditHomeSubreddit().toLowerCase();
+  return raw
+    .split(",")
+    .map((s) => s.trim().replace(/^r\//i, ""))
+    .filter((s) => s.length > 0 && s.toLowerCase() !== home);
+}
+
+export function redditMaxCrosspostsPerDay(): number {
+  const n = Number(process.env.REDDIT_MAX_CROSSPOSTS_PER_DAY ?? "1");
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 1;
+}
+
+export function redditUserAgent(): string {
+  const custom = process.env.REDDIT_USER_AGENT?.trim();
+  if (custom) return custom;
+  const user = process.env.REDDIT_USERNAME?.trim() ?? "nsfwdroid";
+  return `web:NSFWDroid/1.0 (catalog bot; /u/${user})`;
+}
+
+export function socialRedditMaxPerDay(): number {
+  const n = Number(process.env.SOCIAL_REDDIT_MAX_PER_DAY ?? process.env.SOCIAL_MAX_PER_DAY ?? "5");
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 5;
 }
 
 export function socialMaxPerIngest(): number {
@@ -71,5 +116,18 @@ export function activeSocialPlatforms(): SocialPlatform[] {
     parseEnvBool(process.env.SOCIAL_ENQUEUE_ENABLED, false);
   if (enqueueMastodon) platforms.push("mastodon");
   if (isPillowfortSocialEnabled()) platforms.push("pillowfort");
+  if (
+    isRedditSocialEnabled() ||
+    parseEnvBool(process.env.SOCIAL_REDDIT_ENQUEUE, false) ||
+    parseEnvBool(process.env.SOCIAL_ENQUEUE_ENABLED, false)
+  ) {
+    platforms.push("reddit");
+  }
   return platforms;
+}
+
+/** Outbox targets per platform (reddit may fan out to home + allowlist). */
+export function socialOutboxTargets(platform: SocialPlatform): string[] {
+  if (platform !== "reddit") return [""];
+  return ["", ...redditCrosspostSubreddits()];
 }

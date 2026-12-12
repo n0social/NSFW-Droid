@@ -43,6 +43,7 @@ export const listingReportReasonEnum = pgEnum("listing_report_reason", [
 export const socialPlatformEnum = pgEnum("social_platform", [
   "mastodon",
   "pillowfort",
+  "reddit",
 ]);
 
 export const socialOutboxStatusEnum = pgEnum("social_outbox_status", [
@@ -128,6 +129,8 @@ export const socialOutbox = pgTable(
       .notNull()
       .references(() => listings.id, { onDelete: "cascade" }),
     platform: socialPlatformEnum("platform").notNull(),
+    /** Reddit subreddit name without `r/`; empty = home sub from env. */
+    postTarget: text("post_target").notNull().default(""),
     status: socialOutboxStatusEnum("status").notNull().default("pending"),
     payload: jsonb("payload").notNull(),
     externalId: text("external_id"),
@@ -137,7 +140,11 @@ export const socialOutbox = pgTable(
     postedAt: timestamp("posted_at", { withTimezone: true }),
   },
   (t) => [
-    uniqueIndex("social_outbox_listing_platform_idx").on(t.listingId, t.platform),
+    uniqueIndex("social_outbox_listing_platform_target_idx").on(
+      t.listingId,
+      t.platform,
+      t.postTarget,
+    ),
   ],
 );
 
