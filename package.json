@@ -64,9 +64,12 @@
     "test:featured-hero-env": "tsx scripts/test-featured-listing-slugs.ts",
     "test:featured-override": "tsx scripts/test-featured-override.ts",
     "test:catalog-week": "tsx scripts/test-catalog-week.ts",
-    "test:gsc": "tsx scripts/test-gsc-config.ts && tsx scripts/test-gsc-cache.ts"
+    "test:gsc": "tsx scripts/test-gsc-config.ts && tsx scripts/test-gsc-cache.ts",
+    "test:bluesky-compose": "tsx scripts/test-bluesky-compose.ts",
+    "test:bluesky-profile": "tsx scripts/test-bluesky-profile.ts"
   },
   "dependencies": {
+    "@atproto/api": "^0.14.22",
     "@electric-sql/pglite": "^0.5.10",
     "dotenv": "^18.0.8",
     "drizzle-orm": "^0.45.4",

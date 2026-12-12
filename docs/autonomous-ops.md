@@ -51,7 +51,7 @@ When the ingest cron fires, the inner script (always via `catalog-maintenance.sh
 2. `recycle-stale-listings.ts --apply`
 3. Sample link check (`check-listing-links.ts --apply`, default **20** listings; `LINK_CHECK_SAMPLE_PER_INGEST=0` disables)
 4. `ingest-all.ts` (itch + Steam + optional affiliate)
-5. Optional social queue (`social-enqueue.ts` / `social-drain.ts`) when Mastodon/Pillowfort env flags are on
+5. Optional social queue (`social-enqueue.ts` / `social-drain.ts`) when Mastodon/Bluesky/Pillowfort/Reddit env flags are on
 6. `check-ingest-stale.sh` (ops email when configured)
 
 The sale scan is a different cron (`nsfwdroid-sale-scan`, 10:00 UTC). It does not run inside ingest. It reads itch’s on-sale RSS and Steam’s US `price_overview`, writes `listing.sale_percent`, and leaves a source alone if that source’s fetch fails. Cards then show the SALE chibi.
@@ -113,7 +113,7 @@ Optional tuning: `ALERT_DEDUPE_MINUTES` (default 30), `INGEST_ALERT_ZERO_NEW_RUN
 | **Member newsletter** | `NEWSLETTER_ENABLED=1`, `NEWSLETTER_TRANSPORT=sendmail`, `NEWSLETTER_FROM` / `ALERT_EMAIL_FROM`, Exim DKIM DNS, `SESSION_SECRET` or `NEWSLETTER_TOKEN_SECRET` |
 | **Firebase favorites / sessions** | `FIREBASE_SERVICE_ACCOUNT_JSON`, `SESSION_SECRET` |
 | **Steam ingest** | `STEAM_WEB_API_KEY` (recommended) |
-| **Social posting** | `SOCIAL_MASTODON_ENABLED` / `SOCIAL_ENQUEUE_ENABLED`, `MASTODON_*`, etc. |
+| **Social posting** | `SOCIAL_MASTODON_ENABLED` / `SOCIAL_BLUESKY_ENABLED` / `SOCIAL_ENQUEUE_ENABLED`, `MASTODON_*`, `BLUESKY_*`, etc. — [social-bluesky.md](social-bluesky.md) |
 | **Display ads** | `NEXT_PUBLIC_ADS_ENABLED=1` + ExoClick `NEXT_PUBLIC_EXOCLICK_*` (build-time) |
 
 ### Cloud Agent deploy (agent VM secrets, not on droplet)

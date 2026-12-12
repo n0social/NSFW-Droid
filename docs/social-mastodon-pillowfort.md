@@ -1,5 +1,7 @@
 # Social posting — Mastodon (Fediverse) & Pillowfort
 
+**Bluesky:** see [social-bluesky.md](social-bluesky.md) (same outbox, AT Protocol).
+
 Product direction: promote **new catalog listings** (and optionally video items) with **one post per item**, chained after ingest, linking to `https://www.nsfwdroid.com/game/{slug}` (or `/videos`). Not a replacement for the weekly newsletter (that stays analytics top-6).
 
 ## Fediverse = mostly Mastodon for us
@@ -76,6 +78,8 @@ npx tsx scripts/mastodon-update-profile.ts \
 
 The script `POST`s each image to `/api/v2/media`, then `PATCH /api/v1/accounts/update_credentials` with the files plus note, website field, and `bot=false`. Confirm with `npx tsx scripts/mastodon-verify-token.ts`.
 
+**Bluesky:** reuse the same avatar/header PNGs — [social-bluesky.md § Profile](social-bluesky.md#4-profile-reuse-mastodon-art--not-reddit) or `scripts/bluesky-update-profile.ts` with identical `--avatar` / `--header` paths.
+
 If the PATCH returns **403**, the token was minted without `write:accounts`. Mastodon **cannot add scopes to an existing OAuth app** — create a new Development app (or `POST /api/v1/apps`) with `read write:statuses write:media write:accounts` up front, then re-authorize and replace `MASTODON_ACCESS_TOKEN` on the droplet. Production uses **`nsfwdroid-profile-bot`** (full scopes) for both posting and profile.
 
 **2026-10-17 apply:** `POST /api/v2/media` for the Vesper avatar and bunny banner **succeeded**. `PATCH /api/v1/accounts/update_credentials` returned **403** (`This action is outside the authorized scopes`). Profile still has the default missing avatar/header and empty note. To finish live:
@@ -151,6 +155,11 @@ SOCIAL_MAX_PER_INGEST=3
 SOCIAL_MAX_PER_DAY=15
 MASTODON_ATTACH_COVER=1
 
+# Bluesky (see social-bluesky.md)
+SOCIAL_BLUESKY_ENABLED=0
+BLUESKY_HANDLE=nsfwdroid.bsky.social
+BLUESKY_APP_PASSWORD=
+
 # Pillowfort (later)
 PILLOWFORT_ENABLED=0
 # PILLOWFORT_SESSION_COOKIE=     # only if Pillowfort approves automation
@@ -181,7 +190,7 @@ Local compose check: `npx tsx scripts/test-social-compose.ts`.
 | Channel | Role |
 | --- | --- |
 | **Newsletter** | Friday 9pm ET, top 6 by 7-day views + weighted clicks |
-| **Mastodon / Pillowfort** | Discovery drip for **new** games (and optional videos) |
+| **Mastodon / Bluesky / Pillowfort** | Discovery drip for **new** games (and optional videos) |
 | **Telegram** | Not in scope unless you add a channel later for subscribers |
 | **X/Twitter** | Out of scope unless soft weekly promo later |
 

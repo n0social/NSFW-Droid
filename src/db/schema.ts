@@ -44,6 +44,7 @@ export const socialPlatformEnum = pgEnum("social_platform", [
   "mastodon",
   "pillowfort",
   "reddit",
+  "bluesky",
 ]);
 
 export const socialOutboxStatusEnum = pgEnum("social_outbox_status", [

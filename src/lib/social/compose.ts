@@ -27,6 +27,34 @@ export function buildSocialPostPayload(input: {
   };
 }
 
+const graphemeSegmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+/** Bluesky post limit is 300 graphemes (not UTF-16 code units). */
+export function graphemeLength(text: string): number {
+  if (!graphemeSegmenter) return [...text].length;
+  let n = 0;
+  for (const _ of graphemeSegmenter.segment(text)) n += 1;
+  return n;
+}
+
+export function truncateToGraphemes(text: string, maxGraphemes: number): string {
+  if (maxGraphemes <= 0) return "";
+  if (!graphemeSegmenter) {
+    return [...text].slice(0, maxGraphemes).join("");
+  }
+  let n = 0;
+  let out = "";
+  for (const { segment } of graphemeSegmenter.segment(text)) {
+    if (n >= maxGraphemes) break;
+    out += segment;
+    n += 1;
+  }
+  return out;
+}
+
 /** Mastodon status text (500 char limit on many instances; keep concise). */
 export function formatMastodonStatus(payload: SocialPostPayload): string {
   const lines: string[] = [payload.title, "", payload.url];
@@ -44,6 +72,31 @@ export function formatMastodonStatus(payload: SocialPostPayload): string {
     text = [shortTitle, "", payload.url, tags.length ? `\n${tags.join(" ")}` : ""]
       .filter(Boolean)
       .join("\n");
+  }
+  return text;
+}
+
+const BLUESKY_MAX_GRAPHEMES = 300;
+
+/** Bluesky post text — Mastodon parity (title, url, affiliate note, tags), 300 grapheme cap. */
+export function formatBlueskyPost(payload: SocialPostPayload): string {
+  let text = formatMastodonStatus(payload);
+  if (graphemeLength(text) > BLUESKY_MAX_GRAPHEMES) {
+    const tags = pickHashtags(payload.title);
+    const tagLine = tags.length ? `\n${tags.join(" ")}` : "";
+    const affiliateLine = payload.affiliateUrl ? "\n\nAffiliate link on our catalog page." : "";
+    const url = payload.url;
+    const overhead =
+      graphemeLength(url) + graphemeLength(affiliateLine) + graphemeLength(tagLine) + 2;
+    const titleBudget = Math.max(20, BLUESKY_MAX_GRAPHEMES - overhead - 1);
+    let title = payload.title.trim();
+    if (graphemeLength(title) > titleBudget) {
+      title = `${truncateToGraphemes(title, titleBudget - 1)}…`;
+    }
+    text = [title, "", url, affiliateLine, tagLine].filter(Boolean).join("\n").trim();
+    if (graphemeLength(text) > BLUESKY_MAX_GRAPHEMES) {
+      text = truncateToGraphemes(text, BLUESKY_MAX_GRAPHEMES - 1) + "…";
+    }
   }
   return text;
 }
