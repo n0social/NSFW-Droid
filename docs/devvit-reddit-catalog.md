@@ -58,7 +58,7 @@ npx devvit upload
 
 Or use `DEVVIT_TOKEN` + `scripts/devvit-upload-catalog-bot.sh` after step `devvit login` above.
 
-First upload registers the app name `nsfwdroid-catalog-bot` under your developer account.
+First upload registers the app name `nsfwdroid-hub-bot` under your developer account.
 
 **Playtest** on the hub (optional before install):
 

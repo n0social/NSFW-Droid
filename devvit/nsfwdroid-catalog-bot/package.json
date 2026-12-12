@@ -1,5 +1,5 @@
 {
-  "name": "nsfwdroid-catalog-bot",
+  "name": "nsfwdroid-hub-bot",
   "version": "0.1.0",
   "private": true,
   "description": "Devvit bot: poll NSFW Droid catalog feed and post new games to r/NSFWDroidHub",
