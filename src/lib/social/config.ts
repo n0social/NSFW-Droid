@@ -39,7 +39,9 @@ export function isRedditSocialEnabled(): boolean {
 }
 
 export function redditHomeSubreddit(): string {
-  return (process.env.REDDIT_HOME_SUBREDDIT ?? "NSFWDroid").trim().replace(/^r\//i, "");
+  return (process.env.REDDIT_HOME_SUBREDDIT ?? "NSFWDroidHub")
+    .trim()
+    .replace(/^r\//i, "");
 }
 
 /** Extra subs (allowlist). Home sub is always enqueued separately. */

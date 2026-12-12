@@ -10,7 +10,7 @@
 
 | OK | Not OK |
 | --- | --- |
-| **r/NSFWDroid** (or your owned sub) — new game links after ingest | Crawling “every NSFW sub” and auto-submitting |
+| **r/NSFWDroidHub** (home sub) — new game links after ingest | Crawling “every NSFW sub” and auto-submitting |
 | **Allowlisted** subs where **you** confirmed promo/self-post rules | High-frequency duplicate links across subs |
 | Same copy as Mastodon: title + `https://www.nsfwdroid.com/game/{slug}` | Link-only drive-by with no sub participation |
 | Rate limits + `SOCIAL_DRY_RUN` + outbox audit | NSFW imagery as Reddit-hosted media (link posts only) |
@@ -40,11 +40,11 @@ REDDIT_USERNAME=... REDDIT_PASSWORD=... \
 npx tsx scripts/reddit-oauth-refresh-token.ts
 ```
 
-5. Store on droplet (`/etc/nsfwdroid.env`, never commit):
+5. Store on droplet (`/etc/nsfwdroid.env`, never commit). **Community copy & rules:** [reddit-nsfwdroid-hub.md](reddit-nsfwdroid-hub.md).
 
 ```bash
 REDDIT_ENABLED=0                    # flip after sub exists + dry-run OK
-REDDIT_HOME_SUBREDDIT=NSFWDroid     # no r/ prefix
+REDDIT_HOME_SUBREDDIT=NSFWDroidHub  # no r/ prefix
 REDDIT_CLIENT_ID=...
 REDDIT_CLIENT_SECRET=...
 REDDIT_REFRESH_TOKEN=...
