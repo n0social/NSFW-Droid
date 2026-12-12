@@ -32,22 +32,36 @@ Bluesky does **not** use your account password on the server.
 2. Create an app password (e.g. name `nsfwdroid-droplet`).
 3. Copy it once — you will set `BLUESKY_APP_PASSWORD` on the droplet only.
 
-### 4. Profile
+### 4. Profile (reuse Mastodon art — not Reddit)
 
-| Field | Suggested value |
+Use the **same PNG files** as production Mastodon (`@nsfwdroid@mastodon.social`). Full spec: [social-mastodon-pillowfort.md § Profile](social-mastodon-pillowfort.md#profile-avatar-banner-bio).
+
+| Field | Value |
 | --- | --- |
 | Display name | **NSFW Droid** |
-| Bio | Same spirit as Mastodon: 18+ catalog, new game drops, weekly newsletter on the site, hosted by Vesper. |
-| Link | `https://www.nsfwdroid.com` |
-| Avatar / banner | Match Mastodon (Vesper close-up avatar; pink-bunny marketing banner ~1500×500) |
+| Bio | Same default as Mastodon (`DEFAULT_NOTE` in `scripts/mastodon-update-profile.ts`) — 18+ catalog, new drops, weekly newsletter, Vesper. Include `https://www.nsfwdroid.com` in the bio text (Bluesky has no separate “website” field like Mastodon). |
+| **Avatar** | **Vesper** close-up, square **~400×400** PNG — e.g. `mastodon-avatar-vesper.png` |
+| **Banner** | Marketing header **~1500×500** PNG — e.g. `mastodon-banner-vesper-bunny.png` (“NSFW Droid — Top NSFW mobile & web games listing…”, Vesper in pink bunny outfit, 18+ promo, not explicit) |
 
-Example bio:
+**Do not** use Reddit-specific branding for Bluesky profile art: no r/NSFWDroidHub hub graphics, Devvit app icons, or assets under `devvit/nsfwdroid-catalog-bot/`. Those channels are separate; Bluesky should look like **Mastodon**, not Reddit.
 
+Images stay **off git** (same as Mastodon — generated copies live in agent artifacts or your password manager vault paths).
+
+**Apply (pick one):**
+
+1. **Bluesky app / bsky.app → Settings → profile** — upload the same two PNGs manually (fastest for Sky on phone).
+2. **Script** (when droplet env has `BLUESKY_HANDLE` + `BLUESKY_APP_PASSWORD`):
+
+```bash
+set -a && source /etc/nsfwdroid.env && set +a
+npx tsx scripts/bluesky-update-profile.ts \
+  --avatar=/path/mastodon-avatar-vesper.png \
+  --header=/path/mastodon-banner-vesper-bunny.png
 ```
-Top NSFW mobile & web games listing. Follow for new catalog drops. Weekly newsletter on the site. 18+ only.
 
-https://www.nsfwdroid.com
-```
+Same `--avatar` / `--header` paths as `scripts/mastodon-update-profile.ts`. Optional `--dry-run` prints intended fields without logging in.
+
+Confirm session: `npx tsx scripts/bluesky-verify.ts`.
 
 ### 5. What we post (self-labels)
 
