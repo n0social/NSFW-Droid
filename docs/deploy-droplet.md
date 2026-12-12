@@ -165,7 +165,7 @@ On the small droplet (~512 MiB RAM), **do not** rsync a partial `node_modules`
 Reliable pattern:
 
 1. On the agent: `npm run build` with production `NEXT_PUBLIC_*` from `/etc/nsfwdroid.env` (never commit secrets). Keep `@electric-sql/pglite` external (`serverExternalPackages` in `next.config.mjs`) so the catalog DB works in `next start`.
-2. Tar-sync the repo **excluding** `node_modules` and `data/catalog` to `/var/www/nsfwdroid`.
+2. Tar-sync the repo **excluding** `node_modules` and `data/catalog` to `/var/www/nsfwdroid`. For `nsfwdroid-deploy` SSH releases: **stop** → **`nsfwdroid-deploy-prepare-tarball`** (ownership reset) → **then** extract tarballs; if prepare fails, do not extract and restart the app best-effort ([prepare-before-tar](cloud-agent-droplet-ssh.md#prepare-before-tar-invariant-nsfwdroid-deploy)).
 3. Install production deps either:
    - **On droplet:** `cd /var/www/nsfwdroid && npm ci --omit=dev` (slow; needs swap), or
    - **From agent:** `npm ci --omit=dev` in a temp dir, `tar czf node_modules.tgz node_modules`, copy to `/var/www/nsfwdroid` (not `/tmp` if tmpfs is full), extract, `chown -R www-data:www-data node_modules`.
