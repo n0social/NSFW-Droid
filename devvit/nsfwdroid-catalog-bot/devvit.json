@@ -20,19 +20,23 @@
     "subreddit": {
       "feedUrl": {
         "type": "string",
-        "label": "Catalog JSON feed URL"
+        "label": "Catalog JSON feed URL",
+        "defaultValue": "https://www.nsfwdroid.com/api/feeds/reddit-catalog?limit=50"
       },
       "targetSubreddit": {
         "type": "string",
-        "label": "Target subreddit (default: install sub)"
+        "label": "Target subreddit (optional; defaults to install sub)",
+        "helpText": "Leave blank to post to the subreddit where the app is installed."
       },
       "pollMinutes": {
         "type": "number",
-        "label": "Poll interval (minutes, 15–360)"
+        "label": "Poll interval (minutes, 15–360)",
+        "defaultValue": 120
       },
       "maxPostsPerRun": {
         "type": "number",
-        "label": "Max link posts per run"
+        "label": "Max link posts per run",
+        "defaultValue": 2
       },
       "maxDedupeTrack": {
         "type": "number",
@@ -62,7 +66,10 @@
       "domains": ["www.nsfwdroid.com", "nsfwdroid.com"]
     },
     "redis": true,
-    "reddit": true
+    "reddit": {
+      "enable": true,
+      "scope": "moderator"
+    }
   },
   "scripts": {
     "build": "node tools/build.mjs",

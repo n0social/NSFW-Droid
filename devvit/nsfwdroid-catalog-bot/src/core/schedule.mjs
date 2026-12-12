@@ -21,6 +21,11 @@ export function normalizeSubredditName(value) {
   return text.trim();
 }
 
+/** Explicit mod setting, else subreddit where the app is installed (request context). */
+export function resolveTargetSubreddit(settingValue, installSubredditName) {
+  return normalizeSubredditName(settingValue) || normalizeSubredditName(installSubredditName);
+}
+
 export function parsePositiveInt(value, fallback) {
   const parsed = Number.parseInt(String(value ?? ""), 10);
   if (!Number.isFinite(parsed) || parsed < 1) return fallback;

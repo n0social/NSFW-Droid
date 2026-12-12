@@ -2,6 +2,7 @@ import { reddit } from "@devvit/reddit";
 import { redis } from "@devvit/redis";
 import { scheduler } from "@devvit/scheduler";
 import { settings } from "@devvit/settings";
+import { context } from "@devvit/server";
 import {
   DEFAULT_MAX_DEDUPE,
   DEFAULT_MAX_POSTS_PER_RUN,
@@ -13,12 +14,13 @@ import {
   serializeState,
 } from "../core/bot-core.mjs";
 import { renderCatalogPost } from "../core/catalog-post-render.mjs";
+import { requestPath } from "../core/request-path.mjs";
 import {
   buildPollingCron,
   clamp,
   normalizeString,
-  normalizeSubredditName,
   parsePositiveInt,
+  resolveTargetSubreddit,
 } from "../core/schedule.mjs";
 
 export const JOB_NAME = "poll-catalog-feed";
@@ -26,7 +28,10 @@ const DEFAULT_FEED_URL = "https://www.nsfwdroid.com/api/feeds/reddit-catalog?lim
 
 export async function runPollJob() {
   const feedUrl = normalizeString(await settings.get("feedUrl")) || DEFAULT_FEED_URL;
-  const targetSubreddit = normalizeSubredditName(await settings.get("targetSubreddit"));
+  const targetSubreddit = resolveTargetSubreddit(
+    await settings.get("targetSubreddit"),
+    context.subredditName,
+  );
   const maxPostsPerRun = parsePositiveInt(await settings.get("maxPostsPerRun"), DEFAULT_MAX_POSTS_PER_RUN);
   const maxDedupeTrack = parsePositiveInt(await settings.get("maxDedupeTrack"), DEFAULT_MAX_DEDUPE);
   const titleSuffix = normalizeString(await settings.get("titleSuffix")) || "· NSFW Droid";
@@ -35,7 +40,7 @@ export async function runPollJob() {
   const catalogCtaTemplate = normalizeString(await settings.get("catalogCtaTemplate")) || undefined;
 
   console.log(
-    `[${JOB_NAME}] run started target=${targetSubreddit || "(empty)"} maxPostsPerRun=${maxPostsPerRun}`,
+    `[${JOB_NAME}] run started target=${targetSubreddit || "(empty)"} installSub=${context.subredditName || "(none)"} feedUrl=${feedUrl} maxPostsPerRun=${maxPostsPerRun}`,
   );
 
   if (!targetSubreddit) {
@@ -63,6 +68,12 @@ export async function runPollJob() {
     maxPostsPerRun,
   });
   console.log(`[${JOB_NAME}] Selected entries=${selected.length}`);
+  if (selected.length === 0) {
+    console.log(
+      `[${JOB_NAME}] Nothing to post checkpoint=${state.checkpoint?.fingerprint ?? "none"} dedupe=${state.dedupe.length}`,
+    );
+    return;
+  }
 
   for (const item of selected) {
     const rendered = renderCatalogPost(item.entry, {
@@ -71,18 +82,34 @@ export async function runPollJob() {
       siteMotto,
       catalogCtaTemplate,
     });
-    const post = await reddit.submitPost({
-      subredditName: targetSubreddit,
-      title: rendered.title,
-      url: rendered.url,
-      nsfw: true,
-    });
-    if (rendered.commentText?.trim()) {
-      await reddit.submitComment({
-        id: post.id,
-        text: rendered.commentText,
-        runAs: "APP",
+    let post;
+    try {
+      post = await reddit.submitPost({
+        subredditName: targetSubreddit,
+        title: rendered.title,
+        url: rendered.url,
+        nsfw: true,
       });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`[${JOB_NAME}] submitPost failed fingerprint=${item.fingerprint}: ${message}`);
+      throw err;
+    }
+    console.log(`[${JOB_NAME}] submitPost ok id=${post.id} fingerprint=${item.fingerprint}`);
+
+    if (rendered.commentText?.trim()) {
+      try {
+        await reddit.submitComment({
+          id: post.id,
+          text: rendered.commentText,
+          runAs: "APP",
+        });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        console.error(
+          `[${JOB_NAME}] submitComment failed postId=${post.id} (post kept): ${message}`,
+        );
+      }
     }
 
     state = applyPostedEntry(state, item, maxDedupeTrack);
@@ -94,12 +121,36 @@ export async function runPollJob() {
 export async function schedulePollingJob() {
   const pollMinutes = clamp(parsePositiveInt(await settings.get("pollMinutes"), 120), 15, 360);
   const cron = buildPollingCron(pollMinutes);
+
+  try {
+    const existing = await scheduler.listJobs();
+    const ours = existing.filter((job) => job.name === JOB_NAME);
+    await Promise.all(ours.map((job) => scheduler.cancelJob(job.id)));
+    if (ours.length) {
+      console.log(`[${JOB_NAME}] Cancelled ${ours.length} prior scheduled job(s)`);
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`[${JOB_NAME}] listJobs/cancelJob warning: ${message}`);
+  }
+
   console.log(`[${JOB_NAME}] Scheduling with cron=${cron} (pollMinutes=${pollMinutes})`);
-  await scheduler.runJob({ name: JOB_NAME, cron });
+  const cronId = await scheduler.runJob({ name: JOB_NAME, cron });
+  console.log(`[${JOB_NAME}] Cron job id=${cronId}`);
 
   const warmupAt = new Date(Date.now() + 20_000);
-  await scheduler.runJob({ name: JOB_NAME, runAt: warmupAt });
-  console.log(`[${JOB_NAME}] Scheduled warm-up run at ${warmupAt.toISOString()}`);
+  const warmupId = await scheduler.runJob({ name: JOB_NAME, runAt: warmupAt });
+  console.log(`[${JOB_NAME}] Scheduled warm-up run at ${warmupAt.toISOString()} id=${warmupId}`);
+}
+
+export async function onAppInstallOrUpgrade() {
+  await schedulePollingJob();
+  try {
+    await runPollJob();
+  } catch (err) {
+    const message = err instanceof Error ? err.stack ?? err.message : String(err);
+    console.error(`[${JOB_NAME}] Immediate poll after install/upgrade failed: ${message}`);
+  }
 }
 
 function buildStateKey(feedUrl, subreddit) {
@@ -117,7 +168,7 @@ export async function serverOnRequest(req, rsp) {
 }
 
 async function routeRequest(req, rsp) {
-  const path = (req.url ?? "").split("?")[0];
+  const path = requestPath(req.url);
 
   switch (path) {
     case "/internal/scheduler/poll-catalog-feed":
@@ -125,7 +176,7 @@ async function routeRequest(req, rsp) {
       return writeJson(rsp, 200, { status: "ok" });
     case "/internal/on-app-install":
     case "/internal/on-app-upgrade":
-      await schedulePollingJob();
+      await onAppInstallOrUpgrade();
       return writeJson(rsp, 200, { status: "ok" });
     default:
       return writeJson(rsp, 404, { status: "error", message: `not found: ${path}` });
