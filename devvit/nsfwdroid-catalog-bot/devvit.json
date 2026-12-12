@@ -41,6 +41,18 @@
       "titleSuffix": {
         "type": "string",
         "label": "Title suffix (e.g. · NSFW Droid)"
+      },
+      "siteUrl": {
+        "type": "string",
+        "label": "Site URL for CTA (default https://www.nsfwdroid.com)"
+      },
+      "siteMotto": {
+        "type": "string",
+        "label": "Site motto / tagline in post comment"
+      },
+      "catalogCtaTemplate": {
+        "type": "string",
+        "label": "Catalog CTA template ({siteUrl} placeholder)"
       }
     }
   },

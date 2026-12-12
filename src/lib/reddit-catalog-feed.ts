@@ -4,6 +4,7 @@ import { publicCatalogLinkStatus } from "@/lib/catalog-visibility";
 import { safeCatalogQuery } from "@/lib/db-safe";
 import { listingFirstSeenAtExpr } from "@/lib/new-listings";
 import { listingGameUrl } from "@/lib/social/compose";
+import { resolveListingCoverUrl } from "@/lib/social/cover-url";
 
 export type RedditCatalogFeedItem = {
   id: string;
@@ -11,6 +12,8 @@ export type RedditCatalogFeedItem = {
   title: string;
   url: string;
   firstSeenAt: string;
+  coverImageUrl: string | null;
+  affiliateUrl: string | null;
 };
 
 export const REDDIT_CATALOG_FEED_DEFAULT_LIMIT = 40;
@@ -32,6 +35,8 @@ export async function getRedditCatalogFeedItems(
       .select({
         slug: listings.slug,
         title: listings.title,
+        coverImageUrl: listings.coverImageUrl,
+        affiliateUrl: listings.affiliateUrl,
         firstSeenAt: listings.firstSeenAt,
         publishedAt: listings.publishedAt,
       })
@@ -54,6 +59,8 @@ export async function getRedditCatalogFeedItems(
         title: row.title.trim(),
         url: listingGameUrl(row.slug),
         firstSeenAt: seen.toISOString(),
+        coverImageUrl: resolveListingCoverUrl(row.coverImageUrl),
+        affiliateUrl: row.affiliateUrl?.trim() || null,
       };
     });
   });

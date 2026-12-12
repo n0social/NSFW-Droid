@@ -9,6 +9,8 @@ export const DEFAULT_MAX_DEDUPE = 500;
  * @property {string} title
  * @property {string} url
  * @property {string | undefined} publishedAt
+ * @property {string | undefined} coverImageUrl
+ * @property {string | undefined} affiliateUrl
  */
 
 /**
@@ -50,6 +52,8 @@ export function normalizeEntries(entries) {
       title,
       url,
       publishedAt: normalizeString(item.publishedAt) || normalizeString(item.firstSeenAt) || undefined,
+      coverImageUrl: normalizeString(item.coverImageUrl) || undefined,
+      affiliateUrl: normalizeString(item.affiliateUrl) || undefined,
     });
   }
   return result;
