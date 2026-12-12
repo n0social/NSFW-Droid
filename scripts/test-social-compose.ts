@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import {
   buildSocialPostPayload,
+  formatCatalogSocialBody,
   formatMastodonStatus,
   listingGameUrl,
 } from "../src/lib/social/compose";
+import { siteTagline } from "../src/lib/site";
 import { resolveListingCoverUrl } from "../src/lib/social/cover-url";
 
 process.env.NEXT_PUBLIC_SITE_URL = "https://www.nsfwdroid.com";
@@ -24,6 +26,10 @@ assert.ok(status.includes("https://www.nsfwdroid.com/game/demo-vn"));
 assert.ok(status.includes("Affiliate"));
 assert.ok(status.includes("#nsfwgames"));
 assert.ok(status.includes("#visualnovel"));
+
+const catalogBody = formatCatalogSocialBody(payload);
+assert.ok(catalogBody.includes(siteTagline));
+assert.ok(catalogBody.includes("Browse more NSFW web & mobile games at https://www.nsfwdroid.com"));
 
 assert.equal(
   resolveListingCoverUrl("https://img.itch.zone/a1234.jpg"),

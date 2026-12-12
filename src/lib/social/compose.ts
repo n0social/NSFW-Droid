@@ -1,4 +1,4 @@
-import { siteUrl } from "@/lib/site";
+import { siteTagline, siteUrl } from "@/lib/site";
 
 export type SocialPostPayload = {
   title: string;
@@ -67,6 +67,37 @@ function pickHashtags(title: string): string[] {
 /** Same copy for manual Pillowfort posts until an API adapter exists. */
 export function formatPillowfortBody(payload: SocialPostPayload): string {
   return formatMastodonStatus(payload);
+}
+
+/** Default CTA line for catalog posts (`{siteUrl}` replaced at render time). */
+export const DEFAULT_CATALOG_CTA_TEMPLATE =
+  "Browse more NSFW web & mobile games at {siteUrl}";
+
+export function formatCatalogCtaLine(
+  siteUrlOverride?: string,
+  template?: string,
+): string {
+  const base = (siteUrlOverride ?? siteUrl).replace(/\/$/, "");
+  const tpl = template?.trim() || DEFAULT_CATALOG_CTA_TEMPLATE;
+  return tpl.replace(/\{siteUrl\}/g, base);
+}
+
+/**
+ * Mastodon status text plus site motto and catalog CTA — used for Reddit comments
+ * (link posts have no body on Reddit).
+ */
+export function formatCatalogSocialBody(
+  payload: SocialPostPayload,
+  options?: {
+    siteMotto?: string;
+    siteUrl?: string;
+    ctaTemplate?: string;
+  },
+): string {
+  const mastodon = formatMastodonStatus(payload);
+  const motto = options?.siteMotto?.trim() || siteTagline;
+  const cta = formatCatalogCtaLine(options?.siteUrl, options?.ctaTemplate);
+  return [mastodon, "", motto, "", cta].join("\n");
 }
 
 /** Reddit link post — title max 300 chars. */

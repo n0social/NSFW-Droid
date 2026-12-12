@@ -84,7 +84,12 @@ Uses `devvit.json` → `dev.subreddit: NSFWDroidHub`. Refresh the playtest URL D
 | **Poll interval (minutes)** | `120` (≈ aligns with ingest cadence; min 15) |
 | **Max link posts per run** | `2` (raise to `5` only if comfortable) |
 | **Title suffix** | `· NSFW Droid` |
+| **Site URL** | `https://www.nsfwdroid.com` (substituted into CTA) |
+| **Site motto** | `#1 Site for NSFW Web & Mobile Gaming` |
+| **Catalog CTA template** | `Browse more NSFW web & mobile games at {siteUrl}` |
 | **Remember this many posted game IDs** | `500` |
+
+The motto and CTA strings match `siteTagline` and `DEFAULT_CATALOG_CTA_TEMPLATE` in the main site repo (`src/lib/site.ts`, `src/lib/social/compose.ts`).
 
 3. Save settings. Install/upgrade schedules a cron job + one warm-up run ~20s later.
 
@@ -96,6 +101,13 @@ Uses `devvit.json` → `dev.subreddit: NSFWDroidHub`. Refresh the playtest URL D
 - **First run** posts only the newest entries in that window, up to **max per run** (no full-catalog backfill).
 - Later runs post only games **after** the last checkpoint / not in dedupe memory.
 - Posts are **link** submissions to `https://www.nsfwdroid.com/game/{slug}`, marked **NSFW**.
+- Reddit link posts have no body text, so the bot adds an **app-account comment** on each post with copy aligned to **Mastodon** (`src/lib/social/compose.ts` — title, game URL, affiliate note when present, hashtags), plus the **site motto** and a **CTA** to browse more games on nsfwdroid.com.
+- When the feed includes `coverImageUrl`, the comment starts with a markdown image line (same cover Mastodon attaches when `MASTODON_ATTACH_COVER` is on).
+- Feed fields: `coverImageUrl`, `affiliateUrl` (requires droplet deploy after merge — see below).
+
+### After merging feed changes
+
+Reddit polls the live site. Deploy the droplet so `/api/feeds/reddit-catalog` exposes `coverImageUrl` and `affiliateUrl`; then upload a new Devvit build if handlers/settings changed (`./scripts/devvit-upload-catalog-bot.sh` or `npx devvit upload` in `devvit/nsfwdroid-catalog-bot/`).
 
 Logs: Devvit app logs in the developer portal for your installation.
 

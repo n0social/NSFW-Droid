@@ -22,6 +22,8 @@ export async function GET(request: Request) {
       slug: item.slug,
       title: item.title,
       url: item.url,
+      coverImageUrl: item.coverImageUrl,
+      affiliateUrl: item.affiliateUrl,
       publishedAt: item.firstSeenAt,
       firstSeenAt: item.firstSeenAt,
     })),

@@ -12,7 +12,7 @@ import {
   parseState,
   serializeState,
 } from "../core/bot-core.mjs";
-import { renderCatalogLinkPost } from "../core/catalog-post-render.mjs";
+import { renderCatalogPost } from "../core/catalog-post-render.mjs";
 import {
   buildPollingCron,
   clamp,
@@ -30,6 +30,9 @@ export async function runPollJob() {
   const maxPostsPerRun = parsePositiveInt(await settings.get("maxPostsPerRun"), DEFAULT_MAX_POSTS_PER_RUN);
   const maxDedupeTrack = parsePositiveInt(await settings.get("maxDedupeTrack"), DEFAULT_MAX_DEDUPE);
   const titleSuffix = normalizeString(await settings.get("titleSuffix")) || "· NSFW Droid";
+  const siteUrl = normalizeString(await settings.get("siteUrl")) || undefined;
+  const siteMotto = normalizeString(await settings.get("siteMotto")) || undefined;
+  const catalogCtaTemplate = normalizeString(await settings.get("catalogCtaTemplate")) || undefined;
 
   console.log(
     `[${JOB_NAME}] run started target=${targetSubreddit || "(empty)"} maxPostsPerRun=${maxPostsPerRun}`,
@@ -62,13 +65,25 @@ export async function runPollJob() {
   console.log(`[${JOB_NAME}] Selected entries=${selected.length}`);
 
   for (const item of selected) {
-    const rendered = renderCatalogLinkPost(item.entry, { titleSuffix });
-    await reddit.submitPost({
+    const rendered = renderCatalogPost(item.entry, {
+      titleSuffix,
+      siteUrl,
+      siteMotto,
+      catalogCtaTemplate,
+    });
+    const post = await reddit.submitPost({
       subredditName: targetSubreddit,
       title: rendered.title,
       url: rendered.url,
       nsfw: true,
     });
+    if (rendered.commentText?.trim()) {
+      await reddit.submitComment({
+        id: post.id,
+        text: rendered.commentText,
+        runAs: "APP",
+      });
+    }
 
     state = applyPostedEntry(state, item, maxDedupeTrack);
     await redis.set(stateKey, serializeState(state, maxDedupeTrack));
