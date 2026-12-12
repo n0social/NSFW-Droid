@@ -24,6 +24,7 @@ const EXACT_EXEMPT = new Set([
   "/newsletter",
   "/api/age-gate",
   "/api/health",
+  "/api/feeds/reddit-catalog",
   "/api/newsletter/confirm",
   "/api/newsletter/unsubscribe",
 ]);

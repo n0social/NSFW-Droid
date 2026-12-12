@@ -17,6 +17,7 @@ assert.equal(ageWallAction({ ...base, ageVerifiedCookie: "1" }), "allow");
 assert.equal(ageWallAction({ ...base, pathname: "/terms" }), "allow");
 assert.equal(ageWallAction({ ...base, pathname: "/api/age-gate" }), "allow");
 assert.equal(ageWallAction({ ...base, pathname: "/api/health" }), "allow");
+assert.equal(ageWallAction({ ...base, pathname: "/api/feeds/reddit-catalog" }), "allow");
 assert.equal(ageWallAction({ ...base, onAdminHost: true, pathname: "/admin" }), "allow");
 assert.equal(
   ageWallAction({ ...base, userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }),
