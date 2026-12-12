@@ -10,23 +10,55 @@ When Reddit blocks **prefs/apps** OAuth creation, use this **Devvit** app instea
 ## What you need
 
 - Reddit account with **mod** access to **r/NSFWDroidHub**
-- [developers.reddit.com](https://developers.reddit.com) login (same or main account — Devvit signup is separate from prefs/apps)
-- Node.js **22+** on your machine for `npm run build` / `devvit upload`
-- Site deployed with the catalog feed route (merge PR that adds `/api/feeds/reddit-catalog`)
+- [developers.reddit.com](https://developers.reddit.com) signup (phone browser is fine)
+- Site deployed with `/api/feeds/reddit-catalog` (merge + droplet deploy)
+- **One-time** Devvit CLI login (see below) — not necessarily on a laptop
 
 ---
 
-## One-time: publish the Devvit app
+## Laptop-free vs one-time login
+
+| Step | Needs laptop? | Where it runs |
+| --- | --- | --- |
+| Catalog JSON feed | **No** | **Droplet** (normal site deploy) |
+| Bot posting after install | **No** | **Reddit / Devvit** (scheduled on their servers) |
+| **Install app + mod settings** | **No** | **Phone/desktop browser** — [developers.reddit.com](https://developers.reddit.com) → Install on **r/NSFWDroidHub** |
+| **First `devvit login`** | **Once, any machine** | Browser OAuth; copy `~/.devvit/token` to a secret if you will not use that machine again |
+| **`devvit upload`** (new versions) | **No** (after token saved) | **Cloud Agent VM**, **droplet**, or **GitHub Actions** via `scripts/devvit-upload-catalog-bot.sh` + `DEVVIT_TOKEN` |
+
+There is **no** droplet cron for Reddit posts when using Devvit — the droplet only serves the feed URL.
+
+### Upload without your laptop (after one login somewhere)
+
+1. Once, on any machine with Node 22+: `cd devvit/nsfwdroid-catalog-bot && npx devvit login` (browser opens).
+2. Copy the token file (do **not** commit or paste in chat):
+
+   `cat ~/.devvit/token`
+
+3. Store as a private secret, e.g. GitHub repo secret `DEVVIT_TOKEN`, or briefly on the droplet for a one-off upload.
+4. Upload from CI/VM:
+
+   ```bash
+   DEVVIT_TOKEN='…' ./scripts/devvit-upload-catalog-bot.sh
+   ```
+
+`devvit publish` / first-time app review may still need clicks in the **developer portal** (phone is fine).
+
+---
+
+## One-time: first publish (any machine)
 
 ```bash
 cd devvit/nsfwdroid-catalog-bot
-npm install
+npm install --legacy-peer-deps
 npm run build
 npx devvit login
 npx devvit upload
 ```
 
-Follow prompts. First upload registers the app name `nsfwdroid-catalog-bot` under your developer account.
+Or use `DEVVIT_TOKEN` + `scripts/devvit-upload-catalog-bot.sh` after step `devvit login` above.
+
+First upload registers the app name `nsfwdroid-catalog-bot` under your developer account.
 
 **Playtest** on the hub (optional before install):
 
