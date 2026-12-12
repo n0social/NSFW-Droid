@@ -41,7 +41,7 @@ Use the **same PNG files** as production Mastodon (`@nsfwdroid@mastodon.social`)
 | Display name | **NSFW Droid** |
 | Bio | Same default as Mastodon (`DEFAULT_NOTE` in `scripts/mastodon-update-profile.ts`) — 18+ catalog, new drops, weekly newsletter, Vesper. Include `https://www.nsfwdroid.com` in the bio text (Bluesky has no separate “website” field like Mastodon). |
 | **Avatar** | **Vesper** close-up, square **~400×400** PNG — e.g. `mastodon-avatar-vesper.png` |
-| **Banner** | Marketing header **1500×500** — **`public/social/mastodon-banner-vesper-bunny-motto.png`** (same file as Mastodon). Displays **`siteTagline`** (“#1 Site for NSFW Web & Mobile Gaming”), Vesper in pink bunny outfit, newsletter line (18+ promo, not explicit). Regenerate: `npx tsx scripts/generate-social-profile-banner.ts`. |
+| **Banner** | Marketing header **1500×500** — **`public/social/mastodon-banner-vesper-bunny-motto.png`** (same file as Mastodon). Displays brand wordmark, **`siteTagline`** (“#1 Site for NSFW Web & Mobile Gaming”), and Vesper in pink bunny outfit (18+ catalog promo, not explicit). Regenerate: `npx tsx scripts/generate-social-profile-banner.ts`. |
 
 **Do not** use Reddit-specific branding for Bluesky profile art: no r/NSFWDroidHub hub graphics, Devvit app icons, or assets under `devvit/nsfwdroid-catalog-bot/`. Those channels are separate; Bluesky should look like **Mastodon**, not Reddit.
 

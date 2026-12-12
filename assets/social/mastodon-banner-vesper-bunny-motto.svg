@@ -21,5 +21,4 @@
   <!-- Typography block (left); Vesper bunny art is composited in the exported PNG -->
   <text x="72" y="120" fill="#ffffff" font-family="system-ui,Segoe UI,sans-serif" font-size="56" font-weight="800">NSFW <tspan fill="#a3e635">Droid</tspan></text>
   <text x="72" y="220" fill="url(#mottoFill)" font-family="system-ui,Segoe UI,sans-serif" font-size="44" font-weight="800">#1 Site for NSFW Web &amp; Mobile Gaming</text>
-  <text x="72" y="280" fill="#e9d5ff" font-family="system-ui,Segoe UI,sans-serif" font-size="26" font-weight="600">Weekly newsletter · New catalog drops · 18+</text>
 </svg>

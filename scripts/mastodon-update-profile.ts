@@ -29,7 +29,7 @@ export const DEFAULT_NOTE = [
 
 const AVATAR_ALT =
   "Vesper, NSFW Droid mascot: close-up of an adult woman with long black hair, a magenta-pink streak, violet eyes, and glasses.";
-const HEADER_ALT = `NSFW Droid banner: Vesper in a cute pink bunny outfit. ${siteTagline} Weekly newsletter. 18+ catalog promo.`;
+const HEADER_ALT = `NSFW Droid banner: Vesper in a cute pink bunny outfit. ${siteTagline} 18+ catalog promo.`;
 
 if (DEFAULT_NOTE.length > 500) {
   throw new Error(`DEFAULT_NOTE is ${DEFAULT_NOTE.length} chars (Mastodon limit 500)`);

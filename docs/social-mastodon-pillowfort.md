@@ -55,7 +55,7 @@ Production look for `@nsfwdroid@mastodon.social`:
 | Bot | `false` (catalog account, not a bot flag) |
 | Website field | `https://www.nsfwdroid.com` |
 | Avatar | Close-up of **Vesper** (square ~400×400, readable at small size) |
-| Header | Marketing banner **1500×500** — **`public/social/mastodon-banner-vesper-bunny-motto.png`** (also regenerable via `npx tsx scripts/generate-social-profile-banner.ts`). Shows brand name, **`siteTagline`** (“#1 Site for NSFW Web & Mobile Gaming” from `src/lib/site.ts`), newsletter / catalog drops line, and Vesper in a cute pink bunny outfit (18+ catalog promo, not explicit). SVG typography spec: `assets/social/mastodon-banner-vesper-bunny-motto.svg`. |
+| Header | Marketing banner **1500×500** — **`public/social/mastodon-banner-vesper-bunny-motto.png`** (also regenerable via `npx tsx scripts/generate-social-profile-banner.ts`). Shows brand name, **`siteTagline`** (“#1 Site for NSFW Web & Mobile Gaming” from `src/lib/site.ts`), and Vesper in a cute pink bunny outfit (18+ catalog promo, not explicit). SVG typography spec: `assets/social/mastodon-banner-vesper-bunny-motto.svg`. |
 
 Default bio (under Mastodon’s 500-character note limit):
 
