@@ -2,6 +2,7 @@ import { reddit } from "@devvit/reddit";
 import { redis } from "@devvit/redis";
 import { scheduler } from "@devvit/scheduler";
 import { settings } from "@devvit/settings";
+import { context } from "@devvit/server";
 import {
   DEFAULT_MAX_DEDUPE,
   DEFAULT_MAX_POSTS_PER_RUN,
@@ -17,8 +18,8 @@ import {
   buildPollingCron,
   clamp,
   normalizeString,
-  normalizeSubredditName,
   parsePositiveInt,
+  resolveTargetSubreddit,
 } from "../core/schedule.mjs";
 
 export const JOB_NAME = "poll-catalog-feed";
@@ -26,7 +27,10 @@ const DEFAULT_FEED_URL = "https://www.nsfwdroid.com/api/feeds/reddit-catalog?lim
 
 export async function runPollJob() {
   const feedUrl = normalizeString(await settings.get("feedUrl")) || DEFAULT_FEED_URL;
-  const targetSubreddit = normalizeSubredditName(await settings.get("targetSubreddit"));
+  const targetSubreddit = resolveTargetSubreddit(
+    await settings.get("targetSubreddit"),
+    context.subredditName,
+  );
   const maxPostsPerRun = parsePositiveInt(await settings.get("maxPostsPerRun"), DEFAULT_MAX_POSTS_PER_RUN);
   const maxDedupeTrack = parsePositiveInt(await settings.get("maxDedupeTrack"), DEFAULT_MAX_DEDUPE);
   const titleSuffix = normalizeString(await settings.get("titleSuffix")) || "· NSFW Droid";

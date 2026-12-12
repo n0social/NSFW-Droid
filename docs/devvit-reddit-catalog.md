@@ -80,7 +80,7 @@ Uses `devvit.json` → `dev.subreddit: NSFWDroidHub`. Refresh the playtest URL D
 | Setting | Recommended |
 | --- | --- |
 | **Catalog JSON feed URL** | `https://www.nsfwdroid.com/api/feeds/reddit-catalog?limit=50` |
-| **Target subreddit** | `NSFWDroidHub` |
+| **Target subreddit** | `NSFWDroidHub` (optional once the uploaded app falls back to the install sub; still recommended) |
 | **Poll interval (minutes)** | `120` (≈ aligns with ingest cadence; min 15) |
 | **Max link posts per run** | `2` (raise to `5` only if comfortable) |
 | **Title suffix** | `· NSFW Droid` |
@@ -92,6 +92,8 @@ Uses `devvit.json` → `dev.subreddit: NSFWDroidHub`. Refresh the playtest URL D
 The motto and CTA strings match `siteTagline` and `DEFAULT_CATALOG_CTA_TEMPLATE` in the main site repo (`src/lib/site.ts`, `src/lib/social/compose.ts`).
 
 3. Save settings. Install/upgrade schedules a cron job + one warm-up run ~20s later.
+
+If the feed poll logs show `Missing targetSubreddit setting. Skipping run.`, either set **Target subreddit** to `NSFWDroidHub` and save (no reinstall), or upload a build that falls back to the install subreddit when that field is empty.
 
 ---
 
