@@ -57,13 +57,15 @@ Production look for `@nsfwdroid@mastodon.social`:
 | Avatar | Close-up of **Vesper** (square ~400×400, readable at small size) |
 | Header | Marketing banner **1500×500** — **`public/social/mastodon-banner-vesper-bunny-motto.png`** (also regenerable via `npx tsx scripts/generate-social-profile-banner.ts`). Shows brand name, **`siteTagline`** (“#1 Site for NSFW Web & Mobile Gaming” from `src/lib/site.ts`), and Vesper in a cute pink bunny outfit (18+ catalog promo, not explicit). SVG typography spec: `assets/social/mastodon-banner-vesper-bunny-motto.svg`. |
 
-Default bio (under Mastodon’s 500-character note limit):
+Default bio (`DEFAULT_NOTE` in `scripts/mastodon-update-profile.ts`; Mastodon note ≤500 chars, Bluesky description ≤256 graphemes):
 
 ```
-Top NSFW mobile & web games listing. Follow for new catalog drops. Sign up for the weekly newsletter on the site. 18+ only. Hosted by Vesper.
+#1 Site for NSFW Web & Mobile Gaming — follow for new catalog listings. 18+ adult content. Affiliate links disclosed when present.
 
 https://www.nsfwdroid.com
 ```
+
+Banner art already shows the motto and Vesper — the note complements it (new drops, 18+, affiliate transparency) without repeating newsletter CTAs.
 
 **Banner in git:** `public/social/mastodon-banner-vesper-bunny-motto.png`. **Avatar** stays off git (generated copy, e.g. `mastodon-avatar-vesper.png` in your vault or droplet path).
 

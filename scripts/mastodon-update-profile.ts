@@ -21,8 +21,9 @@ import { siteTagline } from "@/lib/site";
 
 export const DEFAULT_DISPLAY_NAME = "NSFW Droid";
 export const DEFAULT_WEBSITE = "https://www.nsfwdroid.com";
+/** Shared Mastodon note + Bluesky description (Bluesky max 256 graphemes). */
 export const DEFAULT_NOTE = [
-  "Top NSFW mobile & web games listing. Follow for new catalog drops. Sign up for the weekly newsletter on the site. 18+ only. Hosted by Vesper.",
+  `${siteTagline} — follow for new catalog listings. 18+ adult content. Affiliate links disclosed when present.`,
   "",
   DEFAULT_WEBSITE,
 ].join("\n");
@@ -31,8 +32,15 @@ const AVATAR_ALT =
   "Vesper, NSFW Droid mascot: close-up of an adult woman with long black hair, a magenta-pink streak, violet eyes, and glasses.";
 const HEADER_ALT = `NSFW Droid banner: Vesper in a cute pink bunny outfit. ${siteTagline} 18+ catalog promo.`;
 
+const BLUESKY_DESCRIPTION_MAX_GRAPHEMES = 256;
+
 if (DEFAULT_NOTE.length > 500) {
   throw new Error(`DEFAULT_NOTE is ${DEFAULT_NOTE.length} chars (Mastodon limit 500)`);
+}
+if ([...DEFAULT_NOTE].length > BLUESKY_DESCRIPTION_MAX_GRAPHEMES) {
+  throw new Error(
+    `DEFAULT_NOTE is ${[...DEFAULT_NOTE].length} graphemes (Bluesky limit ${BLUESKY_DESCRIPTION_MAX_GRAPHEMES})`,
+  );
 }
 
 function argValue(name: string): string | undefined {
