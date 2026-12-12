@@ -55,7 +55,7 @@ Production look for `@nsfwdroid@mastodon.social`:
 | Bot | `false` (catalog account, not a bot flag) |
 | Website field | `https://www.nsfwdroid.com` |
 | Avatar | Close-up of **Vesper** (square ~400×400, readable at small size) |
-| Header | Marketing banner ~1500×500 — “NSFW Droid — Top NSFW mobile & web games listing. Sign up for the weekly newsletter.” with Vesper in a cute pink bunny outfit (18+ catalog promo, not explicit) |
+| Header | Marketing banner **1500×500** — **`public/social/mastodon-banner-vesper-bunny-motto.png`** (also regenerable via `npx tsx scripts/generate-social-profile-banner.ts`). Shows brand name, **`siteTagline`** (“#1 Site for NSFW Web & Mobile Gaming” from `src/lib/site.ts`), newsletter / catalog drops line, and Vesper in a cute pink bunny outfit (18+ catalog promo, not explicit). SVG typography spec: `assets/social/mastodon-banner-vesper-bunny-motto.svg`. |
 
 Default bio (under Mastodon’s 500-character note limit):
 
@@ -65,14 +65,18 @@ Top NSFW mobile & web games listing. Follow for new catalog drops. Sign up for t
 https://www.nsfwdroid.com
 ```
 
-Apply from the droplet (images stay off git; generated copies live in agent artifacts):
+**Banner in git:** `public/social/mastodon-banner-vesper-bunny-motto.png`. **Avatar** stays off git (generated copy, e.g. `mastodon-avatar-vesper.png` in your vault or droplet path).
+
+Apply from the droplet:
 
 ```bash
 set -a && source /etc/nsfwdroid.env && set +a
 npx tsx scripts/mastodon-update-profile.ts \
   --avatar=/path/mastodon-avatar-vesper.png \
-  --header=/path/mastodon-banner-vesper-bunny.png
+  --header=/var/www/nsfwdroid/current/public/social/mastodon-banner-vesper-bunny-motto.png
 ```
+
+From a dev checkout, `--header=public/social/mastodon-banner-vesper-bunny-motto.png` works too.
 
 The script `POST`s each image to `/api/v2/media`, then `PATCH /api/v1/accounts/update_credentials` with the files plus note, website field, and `bot=false`. Confirm with `npx tsx scripts/mastodon-verify-token.ts`.
 

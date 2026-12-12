@@ -12,11 +12,12 @@
  *   set -a && source /etc/nsfwdroid.env && set +a
  *   npx tsx scripts/mastodon-update-profile.ts \
  *     --avatar=/path/mastodon-avatar-vesper.png \
- *     --header=/path/mastodon-banner-vesper-bunny.png
+ *     --header=public/social/mastodon-banner-vesper-bunny-motto.png
  */
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
+import { siteTagline } from "@/lib/site";
 
 export const DEFAULT_DISPLAY_NAME = "NSFW Droid";
 export const DEFAULT_WEBSITE = "https://www.nsfwdroid.com";
@@ -28,8 +29,7 @@ export const DEFAULT_NOTE = [
 
 const AVATAR_ALT =
   "Vesper, NSFW Droid mascot: close-up of an adult woman with long black hair, a magenta-pink streak, violet eyes, and glasses.";
-const HEADER_ALT =
-  "NSFW Droid banner: Vesper in a cute pink bunny outfit. Top NSFW mobile and web games listing. Sign up for the weekly newsletter. 18+.";
+const HEADER_ALT = `NSFW Droid banner: Vesper in a cute pink bunny outfit. ${siteTagline} Weekly newsletter. 18+ catalog promo.`;
 
 if (DEFAULT_NOTE.length > 500) {
   throw new Error(`DEFAULT_NOTE is ${DEFAULT_NOTE.length} chars (Mastodon limit 500)`);
