@@ -78,25 +78,34 @@ export function formatMastodonStatus(payload: SocialPostPayload): string {
 
 const BLUESKY_MAX_GRAPHEMES = 300;
 
-/** Bluesky post text — Mastodon parity (title, url, affiliate note, tags), 300 grapheme cap. */
+/** Bluesky post text — catalog body plus site CTA, 300 grapheme cap. */
 export function formatBlueskyPost(payload: SocialPostPayload): string {
-  let text = formatMastodonStatus(payload);
+  const cta = formatCatalogCtaLine();
+  const mastodon = formatMastodonStatus(payload);
+  let text = [mastodon, "", cta].join("\n");
+  if (graphemeLength(text) <= BLUESKY_MAX_GRAPHEMES) {
+    return text;
+  }
+
+  const tags = pickHashtags(payload.title);
+  const tagLine = tags.length ? `\n${tags.join(" ")}` : "";
+  const affiliateLine = payload.affiliateUrl ? "\n\nAffiliate link on our catalog page." : "";
+  const url = payload.url;
+  const ctaBlock = `\n\n${cta}`;
+  const overhead =
+    graphemeLength(url) +
+    graphemeLength(affiliateLine) +
+    graphemeLength(tagLine) +
+    graphemeLength(ctaBlock) +
+    2;
+  const titleBudget = Math.max(20, BLUESKY_MAX_GRAPHEMES - overhead - 1);
+  let title = payload.title.trim();
+  if (graphemeLength(title) > titleBudget) {
+    title = `${truncateToGraphemes(title, titleBudget - 1)}…`;
+  }
+  text = [title, "", url, affiliateLine, tagLine, "", cta].filter(Boolean).join("\n").trim();
   if (graphemeLength(text) > BLUESKY_MAX_GRAPHEMES) {
-    const tags = pickHashtags(payload.title);
-    const tagLine = tags.length ? `\n${tags.join(" ")}` : "";
-    const affiliateLine = payload.affiliateUrl ? "\n\nAffiliate link on our catalog page." : "";
-    const url = payload.url;
-    const overhead =
-      graphemeLength(url) + graphemeLength(affiliateLine) + graphemeLength(tagLine) + 2;
-    const titleBudget = Math.max(20, BLUESKY_MAX_GRAPHEMES - overhead - 1);
-    let title = payload.title.trim();
-    if (graphemeLength(title) > titleBudget) {
-      title = `${truncateToGraphemes(title, titleBudget - 1)}…`;
-    }
-    text = [title, "", url, affiliateLine, tagLine].filter(Boolean).join("\n").trim();
-    if (graphemeLength(text) > BLUESKY_MAX_GRAPHEMES) {
-      text = truncateToGraphemes(text, BLUESKY_MAX_GRAPHEMES - 1) + "…";
-    }
+    text = truncateToGraphemes(text, BLUESKY_MAX_GRAPHEMES - 1) + "…";
   }
   return text;
 }
