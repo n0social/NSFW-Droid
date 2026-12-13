@@ -109,7 +109,7 @@ export function renderCatalogPost(entry, options = {}) {
 }
 
 function pickHashtags(title) {
-  const tags = new Set(["#nsfwgames"]);
+  const tags = new Set(["#nsfwgames", "#nsfw"]);
   const text = String(title || "");
   for (const rule of HASHTAG_RULES) {
     if (rule.pattern.test(text)) tags.add(rule.tag);

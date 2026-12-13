@@ -110,7 +110,7 @@ const HASHTAG_RULES: { pattern: RegExp; tag: string }[] = [
 ];
 
 function pickHashtags(title: string): string[] {
-  const tags = new Set<string>(["#nsfwgames"]);
+  const tags = new Set<string>(["#nsfwgames", "#nsfw"]);
   for (const rule of HASHTAG_RULES) {
     if (rule.pattern.test(title)) tags.add(rule.tag);
   }

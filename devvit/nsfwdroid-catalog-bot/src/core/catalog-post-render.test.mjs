@@ -24,6 +24,7 @@ describe("renderCatalogPost", () => {
     expect(rendered.commentText).toContain("Demo Visual Novel");
     expect(rendered.commentText).toContain("Affiliate link on our catalog page.");
     expect(rendered.commentText).toContain("#nsfwgames");
+    expect(rendered.commentText).toContain("#nsfw");
     expect(rendered.commentText).toContain("#visualnovel");
     expect(rendered.commentText).toContain(DEFAULT_SITE_MOTTO);
     expect(rendered.commentText).toContain("Browse more NSFW web & mobile games at https://www.nsfwdroid.com");
