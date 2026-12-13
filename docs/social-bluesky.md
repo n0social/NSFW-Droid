@@ -110,11 +110,13 @@ npx tsx scripts/bluesky-verify.ts --dry-run    # compose + labels only
 npx tsx scripts/test-bluesky-compose.ts
 ```
 
-Optional live test post (small text-only):
+Optional live test post (latest catalog listing from `/api/feeds/reddit-catalog`, cover when `BLUESKY_ATTACH_COVER=1`):
 
 ```bash
-npx tsx scripts/bluesky-verify.ts --post-sample
+SOCIAL_DRY_RUN=0 npx tsx scripts/bluesky-verify.ts --post-sample
 ```
+
+Override listing with `BLUESKY_VERIFY_SLUG`, `BLUESKY_VERIFY_TITLE`, `BLUESKY_VERIFY_COVER_URL` (optional).
 
 ## Post shape
 
