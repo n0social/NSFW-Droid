@@ -23,6 +23,7 @@ const post = formatBlueskyPost(payload);
 assert.ok(post.includes("Demo Visual Novel"));
 assert.ok(post.includes("https://www.nsfwdroid.com/game/demo-vn"));
 assert.ok(post.includes("#nsfwgames"));
+assert.ok(post.includes("#nsfw"));
 assert.ok(post.includes("Browse more NSFW web & mobile games at https://www.nsfwdroid.com"));
 assert.ok(graphemeLength(post) <= 300);
 
@@ -34,6 +35,8 @@ const longPayload = buildSocialPostPayload({
   affiliateUrl: "https://example.com/aff",
 });
 const longPost = formatBlueskyPost(longPayload);
+assert.ok(longPost.includes("#nsfwgames"));
+assert.ok(longPost.includes("#nsfw"));
 assert.ok(graphemeLength(longPost) <= 300);
 
 assert.equal(truncateToGraphemes("café", 4), "café");

@@ -25,6 +25,7 @@ assert.ok(status.includes("Demo Visual Novel"));
 assert.ok(status.includes("https://www.nsfwdroid.com/game/demo-vn"));
 assert.ok(status.includes("Affiliate"));
 assert.ok(status.includes("#nsfwgames"));
+assert.ok(status.includes("#nsfw"));
 assert.ok(status.includes("#visualnovel"));
 
 const catalogBody = formatCatalogSocialBody(payload);
