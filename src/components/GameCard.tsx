@@ -13,6 +13,10 @@ import { OutboundPlayLink } from "@/components/OutboundPlayLink";
 import { listingHasAffiliateLink } from "@/lib/outbound-link";
 import { activeSalePercent } from "@/lib/sale-badge";
 import { SaleStandee } from "@/components/SaleStandee";
+import {
+  VESPER_COVER_FALLBACK_ALT,
+  VESPER_COVER_FALLBACK_SRC,
+} from "@/lib/listing-cover-fallback";
 
 const gradients = [
   "linear-gradient(145deg, #4a1d6a 0%, #C026D3 45%, #14061C 100%)",
@@ -75,7 +79,8 @@ export function GameCard({
   const [coverFailed, setCoverFailed] = useState(false);
   const [signInPrompt, setSignInPrompt] = useState(false);
   const coverUrl = game.coverImageUrl?.trim() || null;
-  const showCover = Boolean(coverUrl) && !coverFailed;
+  const showStoreCover = Boolean(coverUrl) && !coverFailed;
+  const showFallbackCover = !showStoreCover;
 
   useEffect(() => {
     setCoverFailed(false);
@@ -160,9 +165,9 @@ export function GameCard({
       <Link href={gameListingPath(game.slug)} className="block">
         <div
           className={`relative ${h}`}
-          style={{ background: showCover ? undefined : gradient }}
+          style={{ background: showStoreCover || showFallbackCover ? "#14061C" : gradient }}
         >
-          {showCover && (
+          {showStoreCover && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={coverUrl!}
@@ -171,6 +176,16 @@ export function GameCard({
               loading="lazy"
               decoding="async"
               onError={() => setCoverFailed(true)}
+            />
+          )}
+          {showFallbackCover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={VESPER_COVER_FALLBACK_SRC}
+              alt={VESPER_COVER_FALLBACK_ALT}
+              className={`absolute inset-0 h-full w-full object-cover object-top transition-[filter] duration-300 ${blur ? "blur-xl scale-105" : ""}`}
+              loading="lazy"
+              decoding="async"
             />
           )}
           {rank !== undefined && (
@@ -193,7 +208,7 @@ export function GameCard({
             </span>
           )}
           <div
-            className={`absolute inset-0 z-[1] flex items-end p-3 transition-[filter] duration-300 ${blur && !showCover ? "blur-xl scale-105" : ""}`}
+            className={`absolute inset-0 z-[1] flex items-end p-3 transition-[filter] duration-300 ${blur && showFallbackCover ? "blur-xl scale-105" : ""}`}
           >
             <div
               className="absolute inset-0 bg-gradient-to-t from-[#14061Cee] via-transparent to-transparent"

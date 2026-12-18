@@ -1,10 +1,15 @@
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createElement, type ComponentType, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { build } from "esbuild";
 import { displayListingTitle, listingCoverImageAlt } from "../src/lib/listing-display";
+import { VESPER_COVER_FALLBACK_SRC } from "../src/lib/listing-cover-fallback";
+
+if (!existsSync(`public${VESPER_COVER_FALLBACK_SRC}`)) {
+  throw new Error(`missing public mascot fallback ${VESPER_COVER_FALLBACK_SRC}`);
+}
 
 const stripped = displayListingTitle("[Windows] Neon Nights [Free]");
 const alt = listingCoverImageAlt(stripped);
@@ -19,6 +24,9 @@ const gameCard = readFileSync("src/components/GameCard.tsx", "utf8");
 const gameDetail = readFileSync("src/components/GameDetailPage.tsx", "utf8");
 if (!gameCard.includes("alt={listingCoverImageAlt(displayTitle)}")) {
   throw new Error("GameCard cover img must use listingCoverImageAlt(displayTitle)");
+}
+if (!gameCard.includes("VESPER_COVER_FALLBACK_SRC")) {
+  throw new Error("GameCard must show Vesper fallback when store cover fails");
 }
 if (!gameDetail.includes("alt={listingCoverImageAlt(displayTitle)}")) {
   throw new Error("GameDetailPage cover img must use listingCoverImageAlt(displayTitle)");

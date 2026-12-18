@@ -8,6 +8,7 @@ import type { ResolvedLayoutDecorItem } from "@/lib/themes/types";
 import { HERO_LAYOUT_DECOR_SLOTS, ThemeLayoutDecor } from "@/components/theme/ThemeLayoutDecor";
 import { OutboundPlayLink } from "@/components/OutboundPlayLink";
 import { displayListingTitle } from "@/lib/listing-display";
+import { VESPER_COVER_FALLBACK_SRC } from "@/lib/listing-cover-fallback";
 
 type Props = {
   featured: Listing | null;
@@ -37,18 +38,20 @@ export function HeroCarousel({
   const playHref = featured ? `/api/go/${featured.id}` : "#storefront";
   const coverUrl = featured?.coverImageUrl?.trim() || null;
   const [coverFailed, setCoverFailed] = useState(false);
-  const showCover = Boolean(coverUrl) && !coverFailed;
-
-  const fallbackGradient =
-    "linear-gradient(135deg, #2d1b4e 0%, #C026D3 40%, #FF4D8D 70%, #14061C 100%)";
+  const showStoreCover = Boolean(coverUrl) && !coverFailed;
+  const showFeaturedFallback = featured && !showStoreCover;
 
   return (
     <section className="relative mb-6 overflow-visible rounded-2xl border border-[var(--theme-primary)]/25 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
       <div
         className="relative w-full overflow-hidden rounded-2xl aspect-[4/3] min-h-[12.75rem] sm:aspect-[2/1] sm:min-h-[11rem] md:aspect-[21/9] md:min-h-0"
-        style={{ background: showCover ? "#14061C" : fallbackGradient }}
+        style={{
+          background: showStoreCover || showFeaturedFallback
+            ? "#14061C"
+            : "linear-gradient(135deg, #2d1b4e 0%, #C026D3 40%, #FF4D8D 70%, #14061C 100%)",
+        }}
       >
-        {showCover && (
+        {showStoreCover && (
           <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -59,6 +62,16 @@ export function HeroCarousel({
             />
           </div>
         )}
+        {showFeaturedFallback && (
+          <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={VESPER_COVER_FALLBACK_SRC}
+              alt=""
+              className={`h-full w-full object-cover object-top ${blur ? "scale-105 blur-md" : ""}`}
+            />
+          </div>
+        )}
 
         <div
           className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-br from-[var(--theme-primary)]/10 via-transparent to-[var(--theme-accent)]/15"
@@ -66,7 +79,7 @@ export function HeroCarousel({
         />
 
         <div
-          className={`absolute inset-0 z-[4] flex flex-col justify-end p-3 sm:p-6 md:p-10 ${blur && featured && !showCover ? "blur-md" : ""}`}
+          className={`absolute inset-0 z-[4] flex flex-col justify-end p-3 sm:p-6 md:p-10 ${blur && showFeaturedFallback ? "blur-md" : ""}`}
         >
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14061Cee] via-[#14061C55] to-transparent" />
           <div className="relative z-10 min-w-0 max-w-[70%] sm:max-w-md md:max-w-xl">
