@@ -22,6 +22,7 @@ const defaultPoses = [
   "hips",
   "peace-bend",
   "heart-bend",
+  "elf-heart-bend",
 ];
 
 const poses = process.argv.length > 2 ? process.argv.slice(2) : defaultPoses;
@@ -57,6 +58,17 @@ for (const pose of poses) {
     fs.unlinkSync(tmp2x);
   } else {
     await sharp(out1x).resize(null, 1024, { fit: "inside" }).png().toFile(out2x);
+  }
+
+  if (pose === "elf-heart-bend") {
+    const welcomePublic = path.join(
+      "public",
+      "mascot",
+      "vesper",
+      "vesper-elf-cutout.png",
+    );
+    await sharp(out1x).resize(384, 512, { fit: "inside" }).png().toFile(welcomePublic);
+    console.log("welcome public", welcomePublic);
   }
 
   console.log("cutout", base);
