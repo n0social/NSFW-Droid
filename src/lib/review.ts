@@ -6,10 +6,11 @@ import {
   candidateMatchesCoverOptionalOverride,
   getCoverOptionalListingsSync,
 } from "@/lib/cover-optional-listings";
+import { extractCoverImageUrl } from "@/lib/listing-cover";
 import {
-  artworkSourceForCover,
-  extractCoverImageUrl,
-} from "@/lib/listing-cover";
+  artworkSourceForStoredCover,
+  resolveIngestCoverImageUrl,
+} from "@/lib/listing-cover-fallback";
 import { slugify } from "@/lib/slug";
 import { allocateUniqueListingSlug } from "@/lib/listing-slug";
 import { resolveListingAffiliateUrl } from "@/lib/listing-affiliate";
@@ -104,11 +105,15 @@ export async function approveCandidate(
       .where(eq(candidates.id, candidateId));
   }
 
-  const coverImageUrl = extractCoverImageUrl(c.source, c.rawPayload);
+  const storeCover = extractCoverImageUrl(c.source, c.rawPayload);
   const coverOptional = candidateMatchesCoverOptionalOverride(
     c,
     getCoverOptionalListingsSync(),
   );
+  const coverImageUrl =
+    coverOptional && !storeCover?.trim()
+      ? null
+      : resolveIngestCoverImageUrl(storeCover);
   if (!coverImageUrl?.trim() && !coverOptional) return null;
 
   const [listing] = await db
@@ -119,7 +124,7 @@ export async function approveCandidate(
       platforms: opts?.platforms ?? raw?.platforms ?? defaultPlatforms(c.source),
       officialUrl: c.outboundUrl,
       affiliateUrl,
-      artworkSource: artworkSourceForCover(coverImageUrl),
+      artworkSource: artworkSourceForStoredCover(coverImageUrl),
       coverImageUrl,
       source: c.source,
       externalId: c.externalId,

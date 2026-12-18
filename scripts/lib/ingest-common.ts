@@ -5,10 +5,11 @@ import {
   autoPublishPendingCandidates,
   processCandidateAfterIngest,
 } from "../../src/lib/auto-publish";
+import { extractCoverImageUrl } from "../../src/lib/listing-cover";
 import {
-  artworkSourceForCover,
-  extractCoverImageUrl,
-} from "../../src/lib/listing-cover";
+  artworkSourceForStoredCover,
+  resolveIngestCoverImageUrl,
+} from "../../src/lib/listing-cover-fallback";
 import { syncTagsForCandidate } from "../../src/lib/catalog-tags";
 import type { ExtractedTag } from "./tag-extract";
 import { resolveListingAffiliateUrl } from "../../src/lib/listing-affiliate";
@@ -101,7 +102,7 @@ async function touchListingOnIngestReseen(
   const wasStale = listing.catalogStale;
   const coverFromFeed =
     !listing.coverImageUrl?.trim() && patch.rawPayload
-      ? extractCoverImageUrl(source, patch.rawPayload)
+      ? resolveIngestCoverImageUrl(extractCoverImageUrl(source, patch.rawPayload))
       : null;
 
   const rawAffiliate = (patch.rawPayload as { affiliate_url?: string } | null)?.affiliate_url;
@@ -120,7 +121,7 @@ async function touchListingOnIngestReseen(
       ...(coverFromFeed
         ? {
             coverImageUrl: coverFromFeed,
-            artworkSource: artworkSourceForCover(coverFromFeed),
+            artworkSource: artworkSourceForStoredCover(coverFromFeed),
           }
         : {}),
       ...(wasStale

@@ -5,14 +5,6 @@ import {
   isCatalogNsfwEnforcementEnabled,
   isMatureCatalogCandidate,
 } from "@/lib/catalog-maturity";
-import {
-  candidateMatchesCoverOptionalOverride,
-  loadCoverOptionalListings,
-} from "@/lib/cover-optional-listings";
-import {
-  MISSING_STORE_COVER_REJECT_REASON,
-  candidateHasPublishableStoreCover,
-} from "@/lib/listing-publish-profile";
 import { approveCandidate, rejectCandidate } from "@/lib/review";
 import {
   screenCandidateFields,
@@ -142,17 +134,6 @@ export async function processCandidateAfterIngest(
       await rejectCandidate(candidateId, "catalog_maturity", "not_mature_catalog");
       return "rejected_non_mature";
     }
-  }
-
-  const coverOptionalEntries = await loadCoverOptionalListings();
-  const coverOptional = candidateMatchesCoverOptionalOverride(c, coverOptionalEntries);
-  if (!candidateHasPublishableStoreCover(c) && !coverOptional) {
-    await rejectCandidate(
-      candidateId,
-      "auto_publish",
-      MISSING_STORE_COVER_REJECT_REASON,
-    );
-    return "rejected_incomplete_profile";
   }
 
   if (!isIngestAutoPublishEnabled()) return "pending";
