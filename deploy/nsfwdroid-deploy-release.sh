@@ -25,6 +25,11 @@ ENV_FILE="${NSFWDROID_ENV_FILE:-/etc/nsfwdroid.env}"
 runuser -u www-data -- env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
   NPM_CONFIG_CACHE=/var/www/.npm \
   bash -c "cd '${APP_DIR}' && npx --yes tsx scripts/db-migrate.ts"
+COVER_SWEEP_FLAG="${APP_DIR}/deploy/.run-cover-sweep"
+if [[ -f "$COVER_SWEEP_FLAG" ]]; then
+  rm -f "$COVER_SWEEP_FLAG"
+  COVER_SWEEP_ON_DEPLOY=1
+fi
 if [[ "${COVER_SWEEP_ON_DEPLOY:-0}" != "0" ]]; then
   echo "[release] cover sweep (COVER_SWEEP_ON_DEPLOY=${COVER_SWEEP_ON_DEPLOY})"
   runuser -u www-data -- env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
