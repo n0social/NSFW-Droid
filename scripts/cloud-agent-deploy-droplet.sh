@@ -36,6 +36,7 @@ npm ci
 echo "Building Next.js app with production NEXT_PUBLIC_* from droplet..."
 # shellcheck source=cloud-agent-load-droplet-public-env.sh
 source "${SCRIPT_DIR}/cloud-agent-load-droplet-public-env.sh"
+rm -rf .next
 npm run build
 
 DEPLOY_COMMIT="$(git rev-parse HEAD)"
@@ -66,19 +67,26 @@ else
   REMOTE_PRE_TAR='sudo /usr/local/sbin/nsfwdroid-deploy-stop.sh
 if ! sudo /usr/local/sbin/nsfwdroid-deploy-prepare-tarball.sh; then
   echo "ERROR: nsfwdroid-deploy-prepare-tarball.sh failed; aborting deploy (not extracting tarballs)." >&2
-  sudo systemctl start nsfwdroid 2>/dev/null || true
+  sudo /usr/local/sbin/nsfwdroid-deploy-release.sh 2>/dev/null || true
   exit 1
 fi'
 fi
 
 ssh "${HOST_ALIAS}" bash -s <<EOF
 set -euo pipefail
+DEPLOY_LOCK="${REMOTE_UPLOAD_DIR}/.deploy.lock"
+mkdir -p "${REMOTE_UPLOAD_DIR}"
+exec 9>"\$DEPLOY_LOCK"
+if ! flock -n 9; then
+  echo "ERROR: another deploy holds \${DEPLOY_LOCK}; retry when it finishes." >&2
+  exit 1
+fi
 cd "${REMOTE_ROOT}"
 ${REMOTE_PRE_TAR}
 SRC="${REMOTE_UPLOAD_DIR}/$(basename "$SRC_TAR")"
 NM="${REMOTE_UPLOAD_DIR}/$(basename "$NM_TAR")"
-tar xzf "\$SRC"
-tar xzf "\$NM"
+tar --overwrite -xzf "\$SRC"
+tar --overwrite -xzf "\$NM"
 rm -f "\$SRC" "\$NM"
 ${REMOTE_FINISH}
 sudo /usr/local/sbin/nsfwdroid-install-droplet-cron.sh || echo "warn: install-droplet-cron failed (re-run via sudo on droplet)"
