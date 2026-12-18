@@ -16,9 +16,10 @@ import { ListingReportPanel } from "@/components/ListingReportPanel";
 import { gameListingPath } from "@/lib/listing-routes";
 import type { ThemeDecorFiles } from "@/lib/themes/asset-url";
 import { effectiveCoverBlur } from "@/lib/cover-blur";
-
-const FALLBACK_GRADIENT =
-  "linear-gradient(145deg, #4a1d6a 0%, #C026D3 45%, #14061C 100%)";
+import {
+  VESPER_COVER_FALLBACK_ALT,
+  VESPER_COVER_FALLBACK_SRC,
+} from "@/lib/listing-cover-fallback";
 
 type Props = {
   listing: Listing;
@@ -62,7 +63,7 @@ export function GameDetailPage({
   const displayTitle = displayListingTitle(listing.title);
   const onSale = activeSalePercent(listing) != null;
   const coverUrl = listing.coverImageUrl?.trim() || null;
-  const showCover = Boolean(coverUrl) && !coverFailed;
+  const showStoreCover = Boolean(coverUrl) && !coverFailed;
   const showAffiliateDisclosure = listingHasAffiliateLink(listing);
   const storeLinkUnavailable = listing.linkStatus !== "ok";
   const playHref = `/api/go/${listing.id}`;
@@ -126,7 +127,7 @@ export function GameDetailPage({
           <article className="pointer-events-auto mx-auto mt-4 max-w-3xl overflow-hidden rounded-2xl border border-[var(--theme-primary)]/30 bg-[#241033] shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
             <div
               className="relative aspect-[16/10] w-full sm:aspect-[2/1]"
-              style={{ background: showCover ? "#14061C" : FALLBACK_GRADIENT }}
+              style={{ background: "#14061C" }}
             >
               {/* Same Play control as the store button: /api/go, age gate, popunder only when Play would. */}
               <OutboundPlayLink
@@ -136,7 +137,7 @@ export function GameDetailPage({
                 aria-label={`Play ${displayTitle} on store`}
                 className="absolute inset-0 z-0 block h-full w-full cursor-pointer appearance-none border-0 bg-transparent p-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-[#FF4D8D]"
               >
-                {showCover ? (
+                {showStoreCover ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={coverUrl!}
@@ -144,7 +145,14 @@ export function GameDetailPage({
                     className={`absolute inset-0 h-full w-full object-cover transition-[filter] duration-300 ${effectiveBlur ? "scale-105 blur-xl" : ""}`}
                     onError={() => setCoverFailed(true)}
                   />
-                ) : null}
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={VESPER_COVER_FALLBACK_SRC}
+                    alt={VESPER_COVER_FALLBACK_ALT}
+                    className={`absolute inset-0 h-full w-full object-cover object-top transition-[filter] duration-300 ${effectiveBlur ? "scale-105 blur-xl" : ""}`}
+                  />
+                )}
               </OutboundPlayLink>
               {effectiveBlur && (
                 <span className="pointer-events-none absolute right-3 top-3 z-20 rounded-full bg-black/50 px-2.5 py-1 text-[10px] font-bold text-[#F9A8D4]">
