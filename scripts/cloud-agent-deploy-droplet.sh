@@ -25,7 +25,7 @@ curl -sfI http://127.0.0.1:3000/api/health | head -1
 chmod +x scripts/archive-deploy-release.sh 2>/dev/null || true
 ./scripts/archive-deploy-release.sh --if-healthy || true"
 else
-  REMOTE_FINISH="sudo /usr/local/sbin/nsfwdroid-deploy-release.sh"
+  REMOTE_FINISH="sudo env COVER_SWEEP_ON_DEPLOY=${COVER_SWEEP_ON_DEPLOY:-0} /usr/local/sbin/nsfwdroid-deploy-release.sh"
 fi
 
 cd "$ROOT_DIR"

@@ -21,9 +21,17 @@ rm -rf "${APP_DIR}/.next/server/route-cache" \
   "${APP_DIR}/.next/server/app/sitemap.xml.body" \
   "${APP_DIR}/.next/server/app/sitemap.xml.meta"
 # New listing columns must exist before the new server selects them.
+ENV_FILE="${NSFWDROID_ENV_FILE:-/etc/nsfwdroid.env}"
 runuser -u www-data -- env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
   NPM_CONFIG_CACHE=/var/www/.npm \
   bash -c "cd '${APP_DIR}' && npx --yes tsx scripts/db-migrate.ts"
+if [[ "${COVER_SWEEP_ON_DEPLOY:-0}" != "0" ]]; then
+  echo "[release] cover sweep (COVER_SWEEP_ON_DEPLOY=${COVER_SWEEP_ON_DEPLOY})"
+  runuser -u www-data -- env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    NPM_CONFIG_CACHE=/var/www/.npm \
+    COVER_SWEEP_DELAY_MS="${COVER_SWEEP_DELAY_MS:-200}" \
+    bash -c "cd '${APP_DIR}' && set -a && source '${ENV_FILE}' && set +a && npx --yes tsx scripts/sweep-listing-cover-fallback.ts --apply"
+fi
 systemctl start nsfwdroid
 sleep 3
 curl -sfI http://127.0.0.1:3000/api/health | head -1

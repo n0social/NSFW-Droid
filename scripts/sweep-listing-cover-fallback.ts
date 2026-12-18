@@ -4,7 +4,9 @@
  * Dry-run by default; pass --apply to persist.
  *
  * Env:
- *   COVER_SWEEP_LIMIT — max listings to probe (default 0 = all non-stale)
+ *   COVER_SWEEP_LIMIT — max listing rows to scan (default 0 = all non-stale)
+ *   COVER_SWEEP_MAX_PROBES — stop after this many HTTP probes (default 0 = unlimited)
+ *   COVER_SWEEP_MAX_UPDATES — stop after this many --apply updates (default 0 = unlimited)
  *   COVER_SWEEP_DELAY_MS — pause between probes (default 250)
  */
 import "dotenv/config";
@@ -18,8 +20,8 @@ import {
 } from "../src/lib/listing-cover-fallback";
 import { probeCoverImageUrl } from "../src/lib/listing-cover-probe";
 
-function sweepLimit(): number {
-  const n = Number(process.env.COVER_SWEEP_LIMIT ?? "0");
+function envInt(name: string): number {
+  const n = Number(process.env[name] ?? "0");
   if (!Number.isFinite(n) || n < 0) return 0;
   return Math.floor(n);
 }
@@ -54,14 +56,23 @@ async function coverNeedsFallback(
 
 async function main() {
   const apply = process.argv.includes("--apply");
-  const limit = sweepLimit();
+  const rowLimit = envInt("COVER_SWEEP_LIMIT");
+  const maxProbes = envInt("COVER_SWEEP_MAX_PROBES");
+  const maxUpdates = envInt("COVER_SWEEP_MAX_UPDATES");
   const db = await getDb();
 
-  const rows = await db
+  let rows = await db
     .select()
     .from(listings)
     .where(and(eq(listings.catalogStale, false)));
-  const toScan = limit > 0 ? rows.slice(0, limit) : rows;
+
+  rows = rows.sort((a, b) => {
+    const aHttp = a.coverImageUrl?.trim().startsWith("http") ? 0 : 1;
+    const bHttp = b.coverImageUrl?.trim().startsWith("http") ? 0 : 1;
+    return aHttp - bHttp;
+  });
+
+  const toScan = rowLimit > 0 ? rows.slice(0, rowLimit) : rows;
 
   const updates: {
     slug: string;
@@ -70,8 +81,17 @@ async function main() {
     previous: string | null;
   }[] = [];
 
+  let probes = 0;
+  let applied = 0;
+
   for (const row of toScan) {
+    if (maxProbes > 0 && probes >= maxProbes) break;
+    if (maxUpdates > 0 && apply && applied >= maxUpdates) break;
+
     const { needs, reason } = await coverNeedsFallback(row.coverImageUrl, row.officialUrl);
+    if (reason === "probe_failed" || reason === "ok") {
+      probes += 1;
+    }
     if (needs) {
       updates.push({
         slug: row.slug,
@@ -88,6 +108,8 @@ async function main() {
             updatedAt: new Date(),
           })
           .where(eq(listings.id, row.id));
+        applied += 1;
+        if (maxUpdates > 0 && applied >= maxUpdates) break;
       }
     }
     if (delayMs() > 0) await sleep(delayMs());
@@ -100,7 +122,9 @@ async function main() {
         apply,
         scanned: toScan.length,
         totalCandidates: rows.length,
+        httpProbes: probes,
         needsFallback: updates.length,
+        applied,
         updates,
       },
       null,
