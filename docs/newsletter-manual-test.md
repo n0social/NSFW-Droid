@@ -38,7 +38,7 @@ Honeypot: if JSON includes `"website":"spam"`, API returns success without sendi
 
 ## Remote images in weekly HTML
 
-Weekly mail uses **remote** `<img src>` URLs (gold frame and leaflets under `/newsletter/ornaments/`, stars under `/newsletter/stars/`, game covers from the catalog). Mail clients load them without age-wall cookies, so those paths must stay **outside** the in-house age gate (see `pathnameSkipsAgeWall` and the middleware static matcher). After changing either, `curl -sI https://www.nsfwdroid.com/newsletter/ornaments/gold-frame.png` should show `content-type: image/png`, not `text/html`.
+Weekly mail uses **remote** `<img src>` URLs (gold frame under `/newsletter/ornaments/`, stars and star frames under `/newsletter/stars/`, game covers from the catalog). Mail clients load them without age-wall cookies, so those paths must stay **outside** the in-house age gate (see `pathnameSkipsAgeWall` and the middleware static matcher). After changing either, `curl -sI https://www.nsfwdroid.com/newsletter/ornaments/gold-frame.png` should show `content-type: image/png`, not `text/html`.
 
 ## Weekly picks + send (dry-run)
 

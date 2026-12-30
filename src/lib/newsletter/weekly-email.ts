@@ -7,8 +7,12 @@ const FONT =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 const GOLD = "#E8C872";
+const SILVER = "#D6D3D1";
+const BRONZE = "#D97706";
 const FRAME_W = 360;
 const FRAME_H = 518;
+
+type Medal = "gold" | "silver" | "bronze";
 
 function escapeHtml(s: string): string {
   return s
@@ -26,6 +30,27 @@ function ornamentUrl(base: string, file: string): string {
   return `${base}/newsletter/ornaments/${file}`;
 }
 
+function starUrl(base: string, medal: Medal): string {
+  return `${base}/newsletter/stars/${medal}-star.png`;
+}
+
+function frameUrl(base: string, medal: Medal): string {
+  return `${base}/newsletter/stars/frame-${medal}.png`;
+}
+
+function medalForRank(rank: number): Medal | null {
+  if (rank === 1) return "gold";
+  if (rank === 2) return "silver";
+  if (rank === 3) return "bronze";
+  return null;
+}
+
+function medalColor(medal: Medal | null): string {
+  if (medal === "silver") return SILVER;
+  if (medal === "bronze") return BRONZE;
+  return GOLD;
+}
+
 function vesperCoverUrl(base: string): string {
   return resolveListingCoverUrl(VESPER_COVER_FALLBACK_SRC) ?? `${base}${VESPER_COVER_FALLBACK_SRC}`;
 }
@@ -34,8 +59,12 @@ function pickCoverSrc(pick: WeeklyPick): string | null {
   return resolveListingCoverUrl(pick.coverImageUrl);
 }
 
-function rankLabel(rank: number, sizePx: number): string {
-  return `<p style="margin:0 0 8px;font:15px/1.3 ${FONT};color:${GOLD};text-align:center;"><strong style="font-size:${sizePx}px;color:${GOLD};">#${rank} Game</strong></p>`;
+function rankLabel(rank: number, sizePx: number, color: string): string {
+  return `<p style="margin:0 0 8px;font:15px/1.3 ${FONT};color:${color};text-align:center;"><strong style="font-size:${sizePx}px;color:${color};">#${rank} Game</strong></p>`;
+}
+
+function starImg(base: string, medal: Medal, size: number): string {
+  return `<img src="${escapeHtml(starUrl(base, medal))}" alt="" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;border:0;margin:0 auto 8px;" />`;
 }
 
 function coverImg(src: string, width: number, alt: string): string {
@@ -46,6 +75,17 @@ function pickCoverOrFallback(pick: WeeklyPick, width: number): string {
   const src = pickCoverSrc(pick);
   if (src) return coverImg(src, width, pick.title);
   return `<div style="max-width:${width}px;min-height:90px;margin:0 auto;background:linear-gradient(135deg,#3B0764,#831843);border-radius:8px;padding:10px;font:600 13px/1.3 ${FONT};color:#F9A8D4;text-align:center;">${escapeHtml(pick.title)}</div>`;
+}
+
+function framedCover(pick: WeeklyPick, base: string, width: number, medal: Medal | null): string {
+  const cover = pickCoverOrFallback(pick, width);
+  if (!medal) return cover;
+  const frame = escapeHtml(frameUrl(base, medal));
+  return `<table role="presentation" cellpadding="0" cellspacing="0" background="${frame}" style="margin:0 auto;background-image:url('${frame}');background-repeat:no-repeat;background-position:center;background-size:100% 100%;">
+    <tr>
+      <td align="center" style="padding:10px;">${cover}</td>
+    </tr>
+  </table>`;
 }
 
 function goldFrameBlock(base: string, innerHtml: string): string {
@@ -59,12 +99,30 @@ function goldFrameBlock(base: string, innerHtml: string): string {
   </table>`;
 }
 
+function introBlock(hero: WeeklyPick | undefined, base: string): string {
+  const title = hero ? escapeHtml(hero.title) : "This week’s top game";
+  const href = hero ? gameUrl(hero.slug, base) : base;
+  return `
+    <tr>
+      <td style="padding:0 8px 18px;text-align:center;">
+        <p style="margin:0 0 8px;font:700 22px/1.3 ${FONT};color:${GOLD};">Members' favorites</p>
+        <p style="margin:0 0 10px;font:700 18px/1.35 ${FONT};color:#FDF4FF;">
+          <a href="${href}" style="color:#FDF4FF;text-decoration:none;">${title}</a>
+        </p>
+        <p style="margin:0;font:14px/1.55 ${FONT};color:#E9D5FF;">
+          Six games the community loved this week — the top rows shine with gold, silver, and bronze star frames.
+        </p>
+      </td>
+    </tr>`;
+}
+
 function heroPick(pick: WeeklyPick, base: string): string {
   const href = gameUrl(pick.slug, base);
   const title = escapeHtml(pick.title);
   const inner = `
-    ${rankLabel(pick.rank, 20)}
-    <a href="${href}" style="text-decoration:none;">${pickCoverOrFallback(pick, 168)}</a>
+    ${starImg(base, "gold", 36)}
+    ${rankLabel(pick.rank, 20, GOLD)}
+    <a href="${href}" style="text-decoration:none;">${framedCover(pick, base, 148, "gold")}</a>
     <p style="margin:10px 0 0;font:700 15px/1.35 ${FONT};color:#FDF4FF;text-align:center;">
       <a href="${href}" style="color:#FDF4FF;text-decoration:none;">${title}</a>
     </p>`;
@@ -79,13 +137,17 @@ function heroPick(pick: WeeklyPick, base: string): string {
 function podiumCell(pick: WeeklyPick, base: string): string {
   const href = gameUrl(pick.slug, base);
   const title = escapeHtml(pick.title);
+  const medal = medalForRank(pick.rank);
+  const color = medalColor(medal);
+  const border = medal ? `2px solid ${color}` : `1px solid ${GOLD}`;
   return `
     <td class="podium-cell" width="33%" valign="top" style="width:33%;padding:6px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid ${GOLD};background:#2E106566;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:${border};background:#2E106566;">
         <tr>
           <td align="center" style="padding:10px 8px 12px;">
-            ${rankLabel(pick.rank, 14)}
-            <a href="${href}" style="text-decoration:none;">${pickCoverOrFallback(pick, 140)}</a>
+            ${medal ? starImg(base, medal, 28) : ""}
+            ${rankLabel(pick.rank, 14, color)}
+            <a href="${href}" style="text-decoration:none;">${framedCover(pick, base, 120, medal)}</a>
             <p style="margin:8px 0 0;font:700 12px/1.35 ${FONT};color:#FDF4FF;text-align:center;">
               <a href="${href}" style="color:#FDF4FF;text-decoration:none;">${title}</a>
             </p>
@@ -98,7 +160,10 @@ function podiumCell(pick: WeeklyPick, base: string): string {
 function podiumRow(picks: WeeklyPick[], base: string): string {
   if (!picks.length) return "";
   const cells = picks.map((p) => podiumCell(p, base)).join("");
-  const pad = picks.length < 3 ? `<td class="podium-cell" width="33%" style="width:33%;padding:6px;"></td>`.repeat(3 - picks.length) : "";
+  const pad =
+    picks.length < 3
+      ? `<td class="podium-cell" width="33%" style="width:33%;padding:6px;"></td>`.repeat(3 - picks.length)
+      : "";
   return `
     <tr>
       <td style="padding:0 0 8px;">
@@ -111,38 +176,40 @@ function podiumRow(picks: WeeklyPick[], base: string): string {
     </tr>`;
 }
 
+function alsoThisWeek(picks: WeeklyPick[], base: string): string {
+  if (!picks.length) return "";
+  const items = picks
+    .map((pick) => {
+      const href = gameUrl(pick.slug, base);
+      return `<p style="margin:0 0 8px;font:14px/1.45 ${FONT};color:#FDF4FF;text-align:center;">
+        <strong style="color:${GOLD};">#${pick.rank} Game</strong>
+        · <a href="${href}" style="color:#FDF4FF;text-decoration:none;">${escapeHtml(pick.title)}</a>
+      </p>`;
+    })
+    .join("");
+  return `
+    <tr>
+      <td style="padding:8px 8px 4px;">
+        <p style="margin:0 0 10px;font:700 13px/1.3 ${FONT};color:#C4B5FD;text-align:center;">Also on this week's list</p>
+        ${items}
+      </td>
+    </tr>`;
+}
+
 function vesperPanel(base: string): string {
   const vesper = vesperCoverUrl(base);
-  const tl = escapeHtml(ornamentUrl(base, "leaflet-tl.png"));
-  const tr = escapeHtml(ornamentUrl(base, "leaflet-tr.png"));
-  const bl = escapeHtml(ornamentUrl(base, "leaflet-bl.png"));
-  const br = escapeHtml(ornamentUrl(base, "leaflet-br.png"));
-  const leaf = (src: string) =>
-    `<img src="${src}" alt="" width="72" style="display:block;width:72px;height:auto;border:0;" />`;
-
   return `
     <tr>
       <td style="padding:18px 0 0;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid ${GOLD};background:#1A0A24;">
           <tr>
-            <td width="72" valign="top" style="width:72px;line-height:0;">${leaf(tl)}</td>
-            <td></td>
-            <td width="72" valign="top" align="right" style="width:72px;line-height:0;">${leaf(tr)}</td>
-          </tr>
-          <tr>
-            <td></td>
-            <td align="center" style="padding:4px 12px 8px;">
-              <img src="${escapeHtml(vesper)}" alt="Vesper" width="132" style="display:block;width:132px;max-width:132px;height:auto;border:0;margin:0 auto 12px;" />
-              <p style="margin:0 8px;font:14px/1.55 ${FONT};color:#FDF4FF;text-align:center;">
-                This week’s favorite NSFW games from the catalog. Tap a cover to open its page.
+            <td align="center" style="padding:22px 20px 24px;">
+              <img src="${escapeHtml(vesper)}" alt="Vesper" width="132" style="display:block;width:132px;max-width:132px;height:auto;border:0;margin:0 auto 14px;" />
+              <p style="margin:0 0 14px;font:15px/1.6 ${FONT};color:#FDF4FF;text-align:center;">
+                Thank you for supporting NSFW Droid. Visit the site for the latest video game titles, and see what the community is playing now.
               </p>
+              <a href="${base}" style="display:inline-block;background:linear-gradient(90deg,#C026D3,#FF4D8D);color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font:700 14px/1.2 ${FONT};">View the latest titles</a>
             </td>
-            <td></td>
-          </tr>
-          <tr>
-            <td width="72" valign="bottom" style="width:72px;line-height:0;">${leaf(bl)}</td>
-            <td></td>
-            <td width="72" valign="bottom" align="right" style="width:72px;line-height:0;">${leaf(br)}</td>
           </tr>
         </table>
       </td>
@@ -183,14 +250,10 @@ export function renderWeeklyNewsletterHtml(opts: {
     <tr>
       <td align="center" class="outer-pad" style="padding:28px 14px;">
         <table role="presentation" class="email-container" width="100%" cellpadding="0" cellspacing="0">
-          <tr>
-            <td style="padding:0 0 18px;text-align:center;font:700 18px/1.3 ${FONT};color:#FF4D8D;">
-              NSFW Droid — weekly favorites
-            </td>
-          </tr>
+          ${introBlock(hero, base)}
           ${hero ? heroPick(hero, base) : ""}
           ${podiumRow(nextThree, base)}
-          ${podiumRow(rest, base)}
+          ${alsoThisWeek(rest, base)}
           ${vesperPanel(base)}
           <tr>
             <td style="padding:20px 0 0;font:12px/1.6 ${FONT};color:#C4B5FD;text-align:center;">
@@ -215,10 +278,11 @@ export function renderWeeklyNewsletterText(opts: {
   unsubscribeUrl: string;
 }): string {
   const base = newsletterPublicBaseUrl();
-  const lines = [...opts.picks]
-    .sort((a, b) => a.rank - b.rank)
-    .map((p) => `#${p.rank} Game — ${p.title} — ${gameUrl(p.slug, base)}`);
-  return `NSFW Droid — weekly favorites\n\n${lines.join("\n")}\n\nThis week’s favorite NSFW games from the catalog.\n\n18+ only.\nAffiliate disclosure: ${base}/affiliate\nUnsubscribe: ${opts.unsubscribeUrl}`;
+  const byRank = [...opts.picks].sort((a, b) => a.rank - b.rank);
+  const hero = byRank[0];
+  const lines = byRank.map((p) => `#${p.rank} Game — ${p.title} — ${gameUrl(p.slug, base)}`);
+  const heading = hero ? `Members' favorites\n${hero.title}` : "Members' favorites";
+  return `${heading}\n\nSix games the community loved this week — the top rows shine with gold, silver, and bronze star frames.\n\n${lines.join("\n")}\n\nThank you for supporting NSFW Droid. Visit the site for the latest video game titles: ${base}\n\n18+ only.\nAffiliate disclosure: ${base}/affiliate\nUnsubscribe: ${opts.unsubscribeUrl}`;
 }
 
 export function renderConfirmSubscriptionHtml(opts: { confirmUrl: string }): string {
