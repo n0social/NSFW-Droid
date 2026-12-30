@@ -37,6 +37,16 @@ if [[ "${COVER_SWEEP_ON_DEPLOY:-0}" != "0" ]]; then
     COVER_SWEEP_DELAY_MS="${COVER_SWEEP_DELAY_MS:-200}" \
     bash -c "cd '${APP_DIR}' && set -a && source '${ENV_FILE}' && set +a && npx --yes tsx scripts/sweep-listing-cover-fallback.ts --apply"
 fi
+NEWSLETTER_RESEND_FLAG="${APP_DIR}/deploy/.run-newsletter-resend"
+if [[ -f "$NEWSLETTER_RESEND_FLAG" ]]; then
+  rm -f "$NEWSLETTER_RESEND_FLAG"
+  echo "[release] one-off newsletter resend (deploy/.run-newsletter-resend)"
+  runuser -u www-data -- env PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    NPM_CONFIG_CACHE=/var/www/.npm \
+    bash -c "cd '${APP_DIR}' && set -a && source '${ENV_FILE}' && set +a && \
+      if [[ -f deploy/newsletter-resend.opts.sh ]]; then source deploy/newsletter-resend.opts.sh; fi && \
+      npx --yes tsx scripts/send-newsletter-image-test-once.ts"
+fi
 systemctl start nsfwdroid
 sleep 3
 curl -sfI http://127.0.0.1:3000/api/health | head -1

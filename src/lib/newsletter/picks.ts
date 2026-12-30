@@ -34,7 +34,12 @@ export async function fetchWeeklyNewsletterPicks(db: CatalogDb): Promise<{
   const clickWeight = Number(
     process.env.NEWSLETTER_CLICK_WEIGHT?.trim() || DEFAULT_CLICK_WEIGHT,
   );
-  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const rankEndRaw = process.env.NEWSLETTER_RANK_END_AT?.trim();
+  const rankEndMs = rankEndRaw ? new Date(rankEndRaw).getTime() : Date.now();
+  if (Number.isNaN(rankEndMs)) {
+    throw new Error("invalid_NEWSLETTER_RANK_END_AT");
+  }
+  const since = new Date(rankEndMs - days * 24 * 60 * 60 * 1000);
 
   const rows = await db
     .select({
