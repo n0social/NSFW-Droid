@@ -2,6 +2,28 @@
 
 Cloud Agents need SSH to deploy, pull analytics, and install cron. Access is **not** DigitalOcean dashboard SSH keys — it is a **dedicated deploy key** on user `nsfwdroid-deploy`.
 
+## Quick start (phone-friendly)
+
+**One-time (owner, ~2 minutes)**
+
+1. **Cursor:** Environments → **n0social/NSFW-Droid** → Secrets → `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY` = full contents of `~/.ssh/cursor-cloud-agent-nsfwdroid` (generate with `./scripts/cloud-agent-ssh-keygen.sh` if needed; `cat` that file locally — never in chat).
+2. **New agent run** (secrets load at boot).
+3. **Droplet (only if SSH still fails):** DigitalOcean → droplet → **Launch Droplet Console** (root) → run:
+   ```bash
+   sudo /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh
+   ```
+   (Fallback if sbin missing: `sudo /var/www/nsfwdroid/deploy/nsfwdroid-install-agent-ssh-key.sh`)
+
+**Every agent session after that**
+
+```bash
+./scripts/droplet-ssh.sh          # shell on the box
+./scripts/droplet-ssh.sh verify   # key check only
+./scripts/droplet-ssh.sh run hostname
+```
+
+Deploy and cron install scripts still call `cloud-agent-ssh-setup.sh` internally; `droplet-ssh.sh` is the human shortcut.
+
 ## Permanent model (three parts)
 
 | Part | Where | What |
