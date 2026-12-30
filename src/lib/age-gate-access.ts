@@ -36,6 +36,9 @@ export function isSearchCrawlerUserAgent(userAgent: string | null | undefined): 
 
 export function pathnameSkipsAgeWall(pathname: string): boolean {
   if (EXACT_EXEMPT.has(pathname)) return true;
+  /** Remote `<img src>` in weekly mail (no age cookie in Gmail/Apple Mail fetchers). */
+  if (pathname.startsWith("/newsletter/stars/")) return true;
+  if (pathname === "/mascot/vesper/vesper-bikini-cover-fallback.jpg") return true;
   if (pathname.startsWith("/api/newsletter/confirm")) return true;
   if (pathname.startsWith("/api/newsletter/unsubscribe")) return true;
   return false;
