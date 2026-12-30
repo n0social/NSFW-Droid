@@ -129,9 +129,9 @@ Stub implementation: `scripts/weekly-newsletter-pick.ts` (JSON to stdout for cro
 | Element | Spec |
 | --- | --- |
 | **Background** | Site violet/magenta — base `#14061C` with gradient accents (`#C026D3`, `#FF4D8D`) matching `src/app/globals.css` and hero components |
-| **Hero headline** | **#1 Gold** title as main headline; link to `https://www.nsfwdroid.com/game/{slug}` |
-| **Layout** | **Single vertical list of 6** games (no “First / Second / Third” copy). Ranks 1–3 use **gold / silver / bronze** star PNG frames; ranks 4–6 are simpler rows with a small accent star |
-| **Stars** | Hosted PNGs at `https://www.nsfwdroid.com/newsletter/stars/` (`gold-star.png`, `silver-star.png`, `bronze-star.png`, `accent-star.png`; regenerate via `npx tsx scripts/generate-newsletter-star-assets.ts`) |
+| **Hero headline** | **#1 Game** inside the gold ornate frame; link to `https://www.nsfwdroid.com/game/{slug}` |
+| **Layout** | **#1** inside the gold border set, **#2–#4** in a row directly under the frame, **#5–#6** on the next row. A second panel below shows **Vesper** with gold corner leaflets and a short catalog line |
+| **Ornaments** | Hosted PNGs at `https://www.nsfwdroid.com/newsletter/ornaments/` (`gold-frame.png`, `leaflet-tl.png`, `leaflet-tr.png`, `leaflet-bl.png`, `leaflet-br.png`) |
 | **Footer** | Unsubscribe (Resend tag or signed link), 18+ statement, [affiliate disclosure](/affiliate), link to site, physical/contact line from privacy policy |
 
 ### Implementation roadmap
