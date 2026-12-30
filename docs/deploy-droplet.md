@@ -20,9 +20,10 @@ Before appending Cloud Agent keys to `authorized_keys`, confirm you are on the r
 **Current production:** Cloud Agents default to **`NSFWDROID_DEPLOY_SSH_USER=root`** until you run the non-root setup below. While logged in as **root** with your existing key, append the agent public key:
 
 ```bash
+cd /var/www/nsfwdroid
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
 grep -q 'cursor-cloud-agent-nsfwdroid' ~/.ssh/authorized_keys 2>/dev/null || \
-  echo 'restrict,port-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINPdHKnpLieZ7ipl6pE8QUV5b1S4JFNVJ/VktY5l5JBa cursor-cloud-agent-nsfwdroid' >> ~/.ssh/authorized_keys
+  ./scripts/cloud-agent-authorized-keys-line.sh deploy/cursor-cloud-agent-nsfwdroid.pub >> ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
 ```
 
