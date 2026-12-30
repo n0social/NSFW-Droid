@@ -2,6 +2,49 @@
 
 Cloud Agents need SSH to deploy, pull analytics, and install cron. Access is **not** DigitalOcean dashboard SSH keys — it is a **dedicated deploy key** on user `nsfwdroid-deploy`.
 
+## Quick start (phone-friendly)
+
+**One-time (owner, ~2 minutes)**
+
+1. **Cursor:** Environments → **n0social/NSFW-Droid** → Secrets → `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY` = full contents of `~/.ssh/cursor-cloud-agent-nsfwdroid` (generate with `./scripts/cloud-agent-ssh-keygen.sh` if needed; `cat` that file locally — never in chat).
+2. **New agent run** (secrets load at boot).
+3. **Droplet (only if SSH still fails):** DigitalOcean → droplet → **Launch Droplet Console** (root) → run:
+   ```bash
+   sudo /usr/local/sbin/nsfwdroid-install-agent-ssh-key.sh
+   ```
+   (Fallback if sbin missing: `sudo /var/www/nsfwdroid/deploy/nsfwdroid-install-agent-ssh-key.sh`)
+
+**Every agent session after that**
+
+Set the Cloud Agent environment **`start`** command to `./scripts/cloud-agent-init.sh` (see [environment.json proposal](#environment-start-auto-init) below). New agents then wire SSH **on boot** — no manual setup step.
+
+```bash
+./scripts/droplet-ssh.sh status   # ready | missing_secret | key_ok_login_failed
+./scripts/droplet-ssh.sh          # interactive shell
+./scripts/droplet-ssh.sh run hostname
+```
+
+Shorter: `npm run droplet` (same as `./scripts/droplet-ssh.sh`).
+
+Deploy and cron install scripts still call `cloud-agent-ssh-setup.sh` internally; `droplet-ssh.sh` is the human shortcut.
+
+### Environment `start` (auto-init)
+
+In **Cloud Agents → Environments → n0social/NSFW-Droid**, set:
+
+```json
+{
+  "platform": "ubuntu",
+  "install": "npm ci",
+  "start": "./scripts/cloud-agent-init.sh"
+}
+```
+
+- **`install`** — unchanged dependency bootstrap (build time; secrets are **not** available yet).
+- **`start`** — runs when each agent VM boots; reads `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY` and writes `~/.ssh` + `ssh nsfwdroid-droplet`.
+
+After saving, trigger a **new environment build**, then start a new agent.
+
 ## Permanent model (three parts)
 
 | Part | Where | What |
