@@ -36,6 +36,10 @@ curl -sS -X POST http://localhost:3000/api/newsletter/subscribe \
 
 Honeypot: if JSON includes `"website":"spam"`, API returns success without sending.
 
+## Remote images in weekly HTML
+
+Weekly mail uses **remote** `<img src>` URLs (stars under `/newsletter/stars/`, game covers from the catalog). Mail clients load them without age-wall cookies, so those paths must stay **outside** the in-house age gate (see `pathnameSkipsAgeWall` and the middleware static matcher). After changing either, `curl -sI https://www.nsfwdroid.com/newsletter/stars/gold-star.png` should show `content-type: image/png`, not `text/html`.
+
 ## Weekly picks + send (dry-run)
 
 ```bash

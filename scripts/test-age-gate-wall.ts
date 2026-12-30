@@ -15,6 +15,14 @@ assert.equal(ageWallAction({ ...base, pathname: "/game/example" }), "rewrite");
 assert.equal(ageWallAction({ ...base, pathname: "/api/go/abc" }), "deny-api");
 assert.equal(ageWallAction({ ...base, ageVerifiedCookie: "1" }), "allow");
 assert.equal(ageWallAction({ ...base, pathname: "/terms" }), "allow");
+assert.equal(
+  ageWallAction({ ...base, pathname: "/newsletter/stars/gold-star.png" }),
+  "allow",
+);
+assert.equal(
+  ageWallAction({ ...base, pathname: "/mascot/vesper/vesper-bikini-cover-fallback.jpg" }),
+  "allow",
+);
 assert.equal(ageWallAction({ ...base, pathname: "/api/age-gate" }), "allow");
 assert.equal(ageWallAction({ ...base, pathname: "/api/health" }), "allow");
 assert.equal(ageWallAction({ ...base, pathname: "/api/feeds/reddit-catalog" }), "allow");

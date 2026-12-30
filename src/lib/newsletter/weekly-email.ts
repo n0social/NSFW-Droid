@@ -1,5 +1,6 @@
 import { newsletterPublicBaseUrl } from "@/lib/newsletter/config";
 import type { WeeklyPick } from "@/lib/newsletter/picks";
+import { resolveListingCoverUrl } from "@/lib/social/cover-url";
 
 const STAR_BASE = "https://www.nsfwdroid.com/newsletter/stars";
 
@@ -97,8 +98,9 @@ function starIconsHtml(tier: Tier): string {
 
 function coverImage(pick: WeeklyPick, maxWidth: number, height: number): string {
   const title = escapeHtml(pick.title);
-  if (pick.coverImageUrl) {
-    return `<img src="${escapeHtml(pick.coverImageUrl)}" alt="" width="${maxWidth}" height="${height}" style="display:block;width:100%;max-width:${maxWidth}px;height:auto;border-radius:8px;border:0;" />`;
+  const coverUrl = resolveListingCoverUrl(pick.coverImageUrl);
+  if (coverUrl) {
+    return `<img src="${escapeHtml(coverUrl)}" alt="" width="${maxWidth}" height="${height}" style="display:block;width:100%;max-width:${maxWidth}px;height:auto;border-radius:8px;border:0;" />`;
   }
   return `<div style="width:100%;max-width:${maxWidth}px;min-height:${height}px;border-radius:8px;background:linear-gradient(135deg,#3B0764,#831843);display:flex;align-items:center;justify-content:center;color:#F9A8D4;font:bold 14px/1.3 system-ui,sans-serif;padding:12px;text-align:center;">${title}</div>`;
 }
