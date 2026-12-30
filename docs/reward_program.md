@@ -47,7 +47,7 @@ These are product directions, not shipped features.
 | Phase | Scope | Ship criteria |
 | --- | --- | --- |
 | **0 — Docs** | This document, env placeholders, script stubs | Now |
-| **1 — Newsletter** | Weekly top-6 email to opted-in members + standalone subscribe | Droplet Exim (`NEWSLETTER_TRANSPORT=sendmail`), DNS + `NEWSLETTER_FROM` on droplet, legal copy reviewed |
+| **1 — Newsletter** | Weekly top-4 email to opted-in members + standalone subscribe | Droplet Exim (`NEWSLETTER_TRANSPORT=sendmail`), DNS + `NEWSLETTER_FROM` on droplet, legal copy reviewed |
 | **2 — Points & badges** | Ledger table, profile UI, anti-abuse rules | Phase 1 stable; counsel OK on gamification copy |
 | **3 — Paid perks (optional)** | Stripe Customer, verification micro-charge or AV vendor, tips | PCI path via Stripe hosted; **not live until counsel** for card-as-age-gate |
 
@@ -111,16 +111,16 @@ We are **not** selling games or a browse paywall in Phase 1. Payment infrastruct
 | **Audience** | 18+ site; members and subscribers who confirmed opt-in |
 | **Subject (exact)** | `Thanks for being a member: Here's our favorite NSFW games of the week` |
 
-### Content selection (top 6)
+### Content selection (top 4)
 
 1. **Window:** rolling **7 days** UTC of `analytics_event` (configurable `NEWSLETTER_RANK_DAYS=7`).
 2. **Eligible listings:** `published`, `catalog_stale = false`, `link_status = 'ok'` — any ingest source (itch, Steam, manual, submit).
-3. **Pick filter** (`src/lib/newsletter/pick-eligibility.ts`, applied in `fetchWeeklyNewsletterPicks` and demo send): exclude rows with linked `candidate` **review_status ≠ approved**, **TOS hold** (`raw_payload.tosScreen.hold`), **tos-screen** match on title, **blocked browse tag slugs** (`src/lib/tag-filter.ts` blocklist — ripper, jeff killer, etc.), or **offensive title patterns** (violent / creepypasta junk). Rank pool considers up to 80 scored listings, then takes the first 6 that pass.
+3. **Pick filter** (`src/lib/newsletter/pick-eligibility.ts`, applied in `fetchWeeklyNewsletterPicks` and demo send): exclude rows with linked `candidate` **review_status ≠ approved**, **TOS hold** (`raw_payload.tosScreen.hold`), **tos-screen** match on title, **blocked browse tag slugs** (`src/lib/tag-filter.ts` blocklist — ripper, jeff killer, etc.), or **offensive title patterns** (violent / creepypasta junk). Rank pool considers up to 80 scored listings, then takes the first 4 that pass.
 4. **Signal:** blended engagement for the week:
    - Primary: `listing_view` counts in window.
    - Secondary: `outbound_click` counts (weight clicks higher than views — default **2×** in pick script).
    - Optional tie-break: `user_favorite` counts (signed-in only), same spirit as `RANK_WEIGHT_FAVORITE_ON_TRENDING` in `src/lib/listings-ranking.ts`.
-5. **Output:** **6** games, ordered by score. **#1** is the hero headline (highest signal).
+5. **Output:** **4** games, ordered by score. **#1** is the hero headline (highest signal).
 
 Stub implementation: `scripts/weekly-newsletter-pick.ts` (JSON to stdout for cron/logging).
 
@@ -129,8 +129,8 @@ Stub implementation: `scripts/weekly-newsletter-pick.ts` (JSON to stdout for cro
 | Element | Spec |
 | --- | --- |
 | **Background** | Pink and purple wash used on earlier weekly mail: `linear-gradient(165deg, #14061C 0%, #2E1065 45%, #831843 100%)`, with `#14061C` as the fallback fill |
-| **Hero headline** | **Members' favorites**, then the **#1** title, then a short line about the week's six games |
-| **Layout** | **#1** cover alone inside a landscape gold border, with rank and bold title under the frame. Then **exactly three** games under it (`#2` silver, `#3` bronze, `#4`). `#5` and `#6` stay as compact links. A second panel below shows **Vesper** and an invite to visit the site |
+| **Hero headline** | **Members' favorites**, then the **#1** title, then a short line about the week's four games |
+| **Layout** | **#1** cover alone inside a landscape gold border, with rank and bold title under the frame. Then **exactly three** games under it (`#2` silver, `#3` bronze, `#4`). A second panel below shows **Vesper** and an invite to visit the site |
 | **Ornaments** | Landscape gold frame at `https://www.nsfwdroid.com/newsletter/ornaments/gold-frame-landscape.png`. Star frames at `https://www.nsfwdroid.com/newsletter/stars/` (`gold-star.png`, `silver-star.png`, `bronze-star.png`, `frame-gold.png`, `frame-silver.png`, `frame-bronze.png`) |
 | **Footer** | Unsubscribe (Resend tag or signed link), 18+ statement, [affiliate disclosure](/affiliate), link to site, physical/contact line from privacy policy |
 
@@ -139,7 +139,7 @@ Stub implementation: `scripts/weekly-newsletter-pick.ts` (JSON to stdout for cro
 | Step | Artifact | Notes |
 | --- | --- | --- |
 | 1. Rankings query | `scripts/weekly-newsletter-pick.ts` | Run manually: `tsx scripts/weekly-newsletter-pick.ts` |
-| 2. HTML template | `emails/weekly-top-six.tsx` (React Email) **or** `emails/weekly-top-six.html` | React Email needs `react-email` + `@react-email/components` dependency when implemented |
+| 2. HTML template | `src/lib/newsletter/weekly-email.ts` | Weekly HTML and plaintext for the top 4 |
 | 3. Send batch | `scripts/send-weekly-newsletter.ts` | Exim `sendmail`; gated on `NEWSLETTER_ENABLED=1` |
 | 4. Cron | Droplet `cron` or post–`weekly-maintenance-inner.sh` | After ingest; log to `/var/log/nsfwdroid-newsletter.log` |
 | 5. Subscribe API | `POST /api/newsletter/subscribe` | Double opt-in email via Exim `sendmail` |
@@ -162,7 +162,7 @@ NEWSLETTER_CLICK_WEIGHT=2
 - `docs/reward_program.md` (this file)
 - `scripts/weekly-newsletter-pick.ts`
 - `scripts/send-weekly-newsletter.ts` (stub)
-- `emails/weekly-top-six.html` or React Email component
+- `src/lib/newsletter/weekly-email.ts`
 - `src/app/api/newsletter/subscribe/route.ts` (double opt-in)
 - Drizzle migration: `newsletter_subscriber` (if not using Resend-only list)
 - Cron snippet in `docs/deploy-droplet.md`

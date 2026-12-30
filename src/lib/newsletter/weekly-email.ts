@@ -139,7 +139,7 @@ function introBlock(hero: WeeklyPick | undefined, base: string): string {
           <a href="${href}" style="color:#FDF4FF;text-decoration:none;">${title}</a>
         </p>
         <p style="margin:0;font:14px/1.55 ${FONT};color:#E9D5FF;">
-          Six games the community loved this week — the top rows shine with gold, silver, and bronze star frames.
+          Four games the community loved this week — the top rows shine with gold, silver, and bronze star frames.
         </p>
       </td>
     </tr>`;
@@ -204,26 +204,6 @@ function podiumRow(picks: WeeklyPick[], base: string): string {
     </tr>`;
 }
 
-function alsoThisWeek(picks: WeeklyPick[], base: string): string {
-  if (!picks.length) return "";
-  const items = picks
-    .map((pick) => {
-      const href = gameUrl(pick.slug, base);
-      return `<p style="margin:0 0 8px;font:14px/1.45 ${FONT};color:#FDF4FF;text-align:center;">
-        <strong style="color:${GOLD};">#${pick.rank} Game</strong>
-        · <a href="${href}" style="color:#FDF4FF;text-decoration:none;">${escapeHtml(pick.title)}</a>
-      </p>`;
-    })
-    .join("");
-  return `
-    <tr>
-      <td style="padding:8px 8px 4px;">
-        <p style="margin:0 0 10px;font:700 13px/1.3 ${FONT};color:#C4B5FD;text-align:center;">Also on this week's list</p>
-        ${items}
-      </td>
-    </tr>`;
-}
-
 function vesperPanel(base: string): string {
   const vesper = vesperCoverUrl(base);
   return `
@@ -249,10 +229,9 @@ export function renderWeeklyNewsletterHtml(opts: {
   unsubscribeUrl: string;
 }): string {
   const base = newsletterPublicBaseUrl();
-  const byRank = [...opts.picks].sort((a, b) => a.rank - b.rank);
+  const byRank = [...opts.picks].sort((a, b) => a.rank - b.rank).slice(0, 4);
   const hero = byRank[0];
   const nextThree = byRank.slice(1, 4);
-  const rest = byRank.slice(4);
   const first = hero;
 
   return `<!DOCTYPE html>
@@ -282,7 +261,6 @@ export function renderWeeklyNewsletterHtml(opts: {
           ${introBlock(hero, base)}
           ${hero ? heroPick(hero, base) : ""}
           ${podiumRow(nextThree, base)}
-          ${alsoThisWeek(rest, base)}
           ${vesperPanel(base)}
           <tr>
             <td style="padding:20px 0 0;font:12px/1.6 ${FONT};color:#C4B5FD;text-align:center;">
@@ -307,11 +285,11 @@ export function renderWeeklyNewsletterText(opts: {
   unsubscribeUrl: string;
 }): string {
   const base = newsletterPublicBaseUrl();
-  const byRank = [...opts.picks].sort((a, b) => a.rank - b.rank);
+  const byRank = [...opts.picks].sort((a, b) => a.rank - b.rank).slice(0, 4);
   const hero = byRank[0];
   const lines = byRank.map((p) => `#${p.rank} Game — ${p.title} — ${gameUrl(p.slug, base)}`);
   const heading = hero ? `Members' favorites\n${hero.title}` : "Members' favorites";
-  return `${heading}\n\nSix games the community loved this week — the top rows shine with gold, silver, and bronze star frames.\n\n${lines.join("\n")}\n\nThank you for supporting NSFW Droid. Visit the site for the latest video game titles: ${base}\n\n18+ only.\nAffiliate disclosure: ${base}/affiliate\nUnsubscribe: ${opts.unsubscribeUrl}`;
+  return `${heading}\n\nFour games the community loved this week — the top rows shine with gold, silver, and bronze star frames.\n\n${lines.join("\n")}\n\nThank you for supporting NSFW Droid. Visit the site for the latest video game titles: ${base}\n\n18+ only.\nAffiliate disclosure: ${base}/affiliate\nUnsubscribe: ${opts.unsubscribeUrl}`;
 }
 
 export function renderConfirmSubscriptionHtml(opts: { confirmUrl: string }): string {

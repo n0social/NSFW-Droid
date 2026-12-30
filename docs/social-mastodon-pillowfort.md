@@ -2,7 +2,7 @@
 
 **Bluesky:** see [social-bluesky.md](social-bluesky.md) (same outbox, AT Protocol).
 
-Product direction: promote **new catalog listings** (and optionally video items) with **one post per item**, chained after ingest, linking to `https://www.nsfwdroid.com/game/{slug}` (or `/videos`). Not a replacement for the weekly newsletter (that stays analytics top-6).
+Product direction: promote **new catalog listings** (and optionally video items) with **one post per item**, chained after ingest, linking to `https://www.nsfwdroid.com/game/{slug}` (or `/videos`). Not a replacement for the weekly newsletter (that stays analytics top-4).
 
 ## Fediverse = mostly Mastodon for us
 
@@ -189,7 +189,7 @@ Local compose check: `npx tsx scripts/test-social-compose.ts`.
 
 | Channel | Role |
 | --- | --- |
-| **Newsletter** | Friday 9pm ET, top 6 by 7-day views + weighted clicks |
+| **Newsletter** | Friday 9pm ET, top 4 by 7-day views + weighted clicks |
 | **Mastodon / Bluesky / Pillowfort** | Discovery drip for **new** games (and optional videos) |
 | **Telegram** | Not in scope unless you add a channel later for subscribers |
 | **X/Twitter** | Out of scope unless soft weekly promo later |

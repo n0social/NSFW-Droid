@@ -38,7 +38,7 @@ Honeypot: if JSON includes `"website":"spam"`, API returns success without sendi
 
 ## Remote images in weekly HTML
 
-Weekly mail uses **remote** `<img src>` URLs (gold frame under `/newsletter/ornaments/`, stars and star frames under `/newsletter/stars/`, game covers from the catalog). Mail clients load them without age-wall cookies, so those paths must stay **outside** the in-house age gate (see `pathnameSkipsAgeWall` and the middleware static matcher). After changing either, `curl -sI https://www.nsfwdroid.com/newsletter/ornaments/gold-frame-landscape.png` should show `content-type: image/png`, not `text/html`. The weekly HTML background is the pink and purple gradient (`#14061C` → `#2E1065` → `#831843`).
+Weekly mail uses **remote** `<img src>` URLs (gold frame under `/newsletter/ornaments/`, stars and star frames under `/newsletter/stars/`, game covers from the catalog). Mail clients load them without age-wall cookies, so those paths must stay **outside** the in-house age gate (see `pathnameSkipsAgeWall` and the middleware static matcher). After changing either, `curl -sI https://www.nsfwdroid.com/newsletter/ornaments/gold-frame-landscape.png` should show `content-type: image/png`, not `text/html`. The weekly HTML background is the pink and purple gradient (`#14061C` → `#2E1065` → `#831843`). The email lists the top 4 games only: #1 in the landscape gold frame, then #2–#4 underneath.
 
 ## Weekly picks + send (dry-run)
 

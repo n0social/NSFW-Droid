@@ -1,5 +1,5 @@
 /**
- * Weekly top-6 listings for the member newsletter (Phase 1).
+ * Weekly top-4 listings for the member newsletter (Phase 1).
  * Outputs JSON: { windowDays, filteredCount, picks: [...] }
  * Eligibility: published, link ok, no TOS hold/review block, no blocked tags, no offensive titles.
  *

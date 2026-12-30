@@ -136,7 +136,7 @@ async function buildFallbackDemoPicks(db: Awaited<ReturnType<typeof getDb>>): Pr
       clicks: 0,
       score: 0,
     });
-    if (eligible.length >= 6) break;
+    if (eligible.length >= 4) break;
   }
 
   return eligible;
@@ -145,13 +145,13 @@ async function buildFallbackDemoPicks(db: Awaited<ReturnType<typeof getDb>>): Pr
 async function main() {
   const db = await getDb();
   let picks = (await fetchWeeklyNewsletterPicks(db)).picks;
-  if (picks.length < 6) {
+  if (picks.length < 4) {
     picks = await buildFallbackDemoPicks(db);
   }
   await closeCatalogDb();
 
-  if (picks.length < 6) {
-    console.error(`[demo] expected 6 picks, got ${picks.length}`);
+  if (picks.length < 4) {
+    console.error(`[demo] expected 4 picks, got ${picks.length}`);
     process.exit(1);
   }
 
