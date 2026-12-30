@@ -6,7 +6,7 @@ import {
   loadNewsletterPickEligibilityContext,
 } from "@/lib/newsletter/pick-eligibility";
 
-export const PICK_COUNT = 6;
+export const PICK_COUNT = 4;
 const DEFAULT_DAYS = 7;
 const DEFAULT_CLICK_WEIGHT = 2;
 /** How many ranked rows to consider before eligibility filtering. */

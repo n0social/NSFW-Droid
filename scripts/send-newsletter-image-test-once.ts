@@ -24,7 +24,7 @@ import {
 function fixturePicks(): WeeklyPick[] {
   const base =
     "https://www.nsfwdroid.com/mascot/vesper/vesper-bikini-cover-fallback.jpg";
-  return [1, 2, 3, 4, 5, 6].map((rank) => ({
+  return [1, 2, 3, 4].map((rank) => ({
     rank,
     listingId: `fixture-${rank}`,
     slug: `fixture-${rank}`,

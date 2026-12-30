@@ -20,6 +20,10 @@ assert.equal(
   "allow",
 );
 assert.equal(
+  ageWallAction({ ...base, pathname: "/newsletter/ornaments/gold-frame.png" }),
+  "allow",
+);
+assert.equal(
   ageWallAction({ ...base, pathname: "/mascot/vesper/vesper-bikini-cover-fallback.jpg" }),
   "allow",
 );
