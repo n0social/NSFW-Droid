@@ -67,32 +67,51 @@ function starImg(base: string, medal: Medal, size: number): string {
   return `<img src="${escapeHtml(starUrl(base, medal))}" alt="" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;border:0;margin:0 auto 8px;" />`;
 }
 
+function portraitSize(width: number): { width: number; height: number } {
+  return { width, height: Math.round(width * 1.35) };
+}
+
 function coverImg(src: string, width: number, alt: string): string {
-  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" style="display:block;width:100%;max-width:${width}px;height:auto;border:0;margin:0 auto;" />`;
+  const { height } = portraitSize(width);
+  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" style="display:block;width:${width}px;height:${height}px;object-fit:cover;object-position:center;border:0;margin:0 auto;" />`;
 }
 
 function pickCoverOrFallback(pick: WeeklyPick, width: number): string {
+  const { height } = portraitSize(width);
   const src = pickCoverSrc(pick);
   if (src) return coverImg(src, width, pick.title);
-  return `<div style="max-width:${width}px;min-height:90px;margin:0 auto;background:linear-gradient(135deg,#3B0764,#831843);border-radius:8px;padding:10px;font:600 13px/1.3 ${FONT};color:#F9A8D4;text-align:center;">${escapeHtml(pick.title)}</div>`;
+  return `<div style="width:${width}px;height:${height}px;margin:0 auto;background:linear-gradient(135deg,#3B0764,#831843);padding:10px;box-sizing:border-box;font:700 13px/1.3 ${FONT};color:#F9A8D4;text-align:center;">${escapeHtml(pick.title)}</div>`;
 }
 
 function framedCover(pick: WeeklyPick, base: string, width: number, medal: Medal | null): string {
   const cover = pickCoverOrFallback(pick, width);
-  if (!medal) return cover;
+  if (!medal) {
+    return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;border:2px solid ${GOLD};">
+      <tr><td align="center" style="padding:0;line-height:0;font-size:0;">${cover}</td></tr>
+    </table>`;
+  }
   const frame = escapeHtml(frameUrl(base, medal));
-  return `<table role="presentation" cellpadding="0" cellspacing="0" background="${frame}" style="margin:0 auto;background-image:url('${frame}');background-repeat:no-repeat;background-position:center;background-size:100% 100%;">
+  const color = medalColor(medal);
+  const outer = width + 16;
+  const outerH = portraitSize(width).height + 16;
+  return `<table role="presentation" width="${outer}" cellpadding="0" cellspacing="0" background="${frame}" style="margin:0 auto;width:${outer}px;height:${outerH}px;border:2px solid ${color};background-image:url('${frame}');background-repeat:no-repeat;background-position:center;background-size:100% 100%;">
     <tr>
-      <td align="center" style="padding:10px;">${cover}</td>
+      <td align="center" valign="middle" style="padding:6px;line-height:0;font-size:0;">${cover}</td>
     </tr>
   </table>`;
+}
+
+function portraitTitle(href: string, title: string, sizePx: number): string {
+  return `<p style="margin:8px 0 0;font-family:${FONT};font-size:${sizePx}px;line-height:1.35;font-weight:800;color:#FDF4FF;text-align:center;">
+    <strong style="font-weight:800;"><a href="${href}" style="color:#FDF4FF;text-decoration:none;font-weight:800;"><b>${title}</b></a></strong>
+  </p>`;
 }
 
 function goldFrameBlock(base: string, innerHtml: string): string {
   const frame = escapeHtml(ornamentUrl(base, "gold-frame.png"));
   return `<table role="presentation" class="hero-frame" width="${FRAME_W}" cellpadding="0" cellspacing="0" background="${frame}" style="width:${FRAME_W}px;max-width:100%;background-image:url('${frame}');background-repeat:no-repeat;background-position:center;background-size:100% 100%;">
     <tr>
-      <td align="center" valign="middle" style="height:${FRAME_H}px;padding:96px 74px 88px;">
+      <td align="center" valign="middle" style="height:${FRAME_H}px;padding:78px 70px 72px;">
         ${innerHtml}
       </td>
     </tr>
@@ -122,10 +141,8 @@ function heroPick(pick: WeeklyPick, base: string): string {
   const inner = `
     ${starImg(base, "gold", 36)}
     ${rankLabel(pick.rank, 20, GOLD)}
-    <a href="${href}" style="text-decoration:none;">${framedCover(pick, base, 148, "gold")}</a>
-    <p style="margin:10px 0 0;font:700 15px/1.35 ${FONT};color:#FDF4FF;text-align:center;">
-      <a href="${href}" style="color:#FDF4FF;text-decoration:none;">${title}</a>
-    </p>`;
+    <a href="${href}" style="text-decoration:none;">${framedCover(pick, base, 168, "gold")}</a>
+    ${portraitTitle(href, title, 16)}`;
   return `
     <tr>
       <td align="center" style="padding:0 0 18px;">
@@ -147,10 +164,8 @@ function podiumCell(pick: WeeklyPick, base: string): string {
           <td align="center" style="padding:10px 8px 12px;">
             ${medal ? starImg(base, medal, 28) : ""}
             ${rankLabel(pick.rank, 14, color)}
-            <a href="${href}" style="text-decoration:none;">${framedCover(pick, base, 120, medal)}</a>
-            <p style="margin:8px 0 0;font:700 12px/1.35 ${FONT};color:#FDF4FF;text-align:center;">
-              <a href="${href}" style="color:#FDF4FF;text-decoration:none;">${title}</a>
-            </p>
+            <a href="${href}" style="text-decoration:none;">${framedCover(pick, base, 132, medal)}</a>
+            ${portraitTitle(href, title, 14)}
           </td>
         </tr>
       </table>
@@ -239,7 +254,7 @@ export function renderWeeklyNewsletterHtml(opts: {
     @media only screen and (max-width:480px) {
       .outer-pad { padding:20px 12px !important; }
       .hero-frame { width:100% !important; }
-      .hero-frame td { height:auto !important; padding:72px 48px 68px !important; }
+      .hero-frame td { height:auto !important; padding:64px 40px 56px !important; }
       .podium-cell { display:block !important; width:100% !important; }
     }
   </style>
