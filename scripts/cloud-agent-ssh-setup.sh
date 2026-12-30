@@ -107,4 +107,9 @@ else
   chmod 600 "$SSH_DIR/config"
 fi
 
+if [[ "${CLOUD_AGENT_SSH_SKIP_CONNECT_TEST:-}" == 1 ]]; then
+  echo "SSH config ready (connect test skipped). Try: ./scripts/droplet-ssh.sh"
+  exit 0
+fi
+
 ssh -o BatchMode=yes "${HOST_ALIAS}" "echo 'ssh ok (${DEPLOY_USER})' && hostname && test -d ${NSFWDROID_APP_DIR}"

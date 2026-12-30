@@ -16,13 +16,34 @@ Cloud Agents need SSH to deploy, pull analytics, and install cron. Access is **n
 
 **Every agent session after that**
 
+Set the Cloud Agent environment **`start`** command to `./scripts/cloud-agent-init.sh` (see [environment.json proposal](#environment-start-auto-init) below). New agents then wire SSH **on boot** — no manual setup step.
+
 ```bash
-./scripts/droplet-ssh.sh          # shell on the box
-./scripts/droplet-ssh.sh verify   # key check only
+./scripts/droplet-ssh.sh status   # ready | missing_secret | key_ok_login_failed
+./scripts/droplet-ssh.sh          # interactive shell
 ./scripts/droplet-ssh.sh run hostname
 ```
 
+Shorter: `npm run droplet` (same as `./scripts/droplet-ssh.sh`).
+
 Deploy and cron install scripts still call `cloud-agent-ssh-setup.sh` internally; `droplet-ssh.sh` is the human shortcut.
+
+### Environment `start` (auto-init)
+
+In **Cloud Agents → Environments → n0social/NSFW-Droid**, set:
+
+```json
+{
+  "platform": "ubuntu",
+  "install": "npm ci",
+  "start": "./scripts/cloud-agent-init.sh"
+}
+```
+
+- **`install`** — unchanged dependency bootstrap (build time; secrets are **not** available yet).
+- **`start`** — runs when each agent VM boots; reads `CURSOR_CLOUD_AGENT_NSFWDROID_PRIVATE_KEY` and writes `~/.ssh` + `ssh nsfwdroid-droplet`.
+
+After saving, trigger a **new environment build**, then start a new agent.
 
 ## Permanent model (three parts)
 
