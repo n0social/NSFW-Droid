@@ -9,8 +9,10 @@ const FONT =
 const GOLD = "#E8C872";
 const SILVER = "#D6D3D1";
 const BRONZE = "#D97706";
-const FRAME_W = 360;
-const FRAME_H = 518;
+const FRAME_W = 520;
+const FRAME_H = 362;
+const HERO_IMG_W = 448;
+const HERO_IMG_H = 312;
 
 type Medal = "gold" | "silver" | "bronze";
 
@@ -107,11 +109,19 @@ function portraitTitle(href: string, title: string, sizePx: number): string {
   </p>`;
 }
 
+function heroCover(pick: WeeklyPick): string {
+  const src = pickCoverSrc(pick);
+  if (src) {
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(pick.title)}" width="${HERO_IMG_W}" height="${HERO_IMG_H}" style="display:block;width:100%;max-width:${HERO_IMG_W}px;height:${HERO_IMG_H}px;object-fit:cover;object-position:center;border:0;margin:0 auto;" />`;
+  }
+  return `<div style="width:100%;max-width:${HERO_IMG_W}px;height:${HERO_IMG_H}px;margin:0 auto;background:linear-gradient(135deg,#3B0764,#831843);font:700 14px/1.3 ${FONT};color:#F9A8D4;text-align:center;padding:16px;box-sizing:border-box;">${escapeHtml(pick.title)}</div>`;
+}
+
 function goldFrameBlock(base: string, innerHtml: string): string {
-  const frame = escapeHtml(ornamentUrl(base, "gold-frame.png"));
+  const frame = escapeHtml(ornamentUrl(base, "gold-frame-landscape.png"));
   return `<table role="presentation" class="hero-frame" width="${FRAME_W}" cellpadding="0" cellspacing="0" background="${frame}" style="width:${FRAME_W}px;max-width:100%;background-image:url('${frame}');background-repeat:no-repeat;background-position:center;background-size:100% 100%;">
     <tr>
-      <td align="center" valign="middle" style="height:${FRAME_H}px;padding:78px 70px 72px;">
+      <td align="center" valign="middle" style="height:${FRAME_H}px;padding:24px 34px 24px 38px;line-height:0;font-size:0;">
         ${innerHtml}
       </td>
     </tr>
@@ -138,15 +148,18 @@ function introBlock(hero: WeeklyPick | undefined, base: string): string {
 function heroPick(pick: WeeklyPick, base: string): string {
   const href = gameUrl(pick.slug, base);
   const title = escapeHtml(pick.title);
-  const inner = `
-    ${starImg(base, "gold", 36)}
-    ${rankLabel(pick.rank, 20, GOLD)}
-    <a href="${href}" style="text-decoration:none;">${framedCover(pick, base, 168, "gold")}</a>
-    ${portraitTitle(href, title, 16)}`;
+  const inner = `<a href="${href}" style="text-decoration:none;">${heroCover(pick)}</a>`;
   return `
     <tr>
-      <td align="center" style="padding:0 0 18px;">
+      <td align="center" style="padding:0 0 8px;">
         ${goldFrameBlock(base, inner)}
+      </td>
+    </tr>
+    <tr>
+      <td align="center" style="padding:0 8px 18px;">
+        ${starImg(base, "gold", 28)}
+        ${rankLabel(pick.rank, 18, GOLD)}
+        ${portraitTitle(href, title, 16)}
       </td>
     </tr>`;
 }
@@ -254,7 +267,8 @@ export function renderWeeklyNewsletterHtml(opts: {
     @media only screen and (max-width:480px) {
       .outer-pad { padding:20px 12px !important; }
       .hero-frame { width:100% !important; }
-      .hero-frame td { height:auto !important; padding:64px 40px 56px !important; }
+      .hero-frame td { height:auto !important; padding:28px 32px !important; }
+      .hero-frame img { width:100% !important; height:auto !important; object-fit:cover !important; }
       .podium-cell { display:block !important; width:100% !important; }
     }
   </style>
