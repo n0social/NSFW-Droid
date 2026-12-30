@@ -128,7 +128,7 @@ Stub implementation: `scripts/weekly-newsletter-pick.ts` (JSON to stdout for cro
 
 | Element | Spec |
 | --- | --- |
-| **Background** | Site violet/magenta — base `#14061C` with gradient accents (`#C026D3`, `#FF4D8D`) matching `src/app/globals.css` and hero components |
+| **Background** | Pink and purple wash used on earlier weekly mail: `linear-gradient(165deg, #14061C 0%, #2E1065 45%, #831843 100%)`, with `#14061C` as the fallback fill |
 | **Hero headline** | **Members' favorites**, then the **#1** title, then a short line about the week's six games |
 | **Layout** | **#1** cover alone inside a landscape gold border, with rank and bold title under the frame. Then **exactly three** games under it (`#2` silver, `#3` bronze, `#4`). `#5` and `#6` stay as compact links. A second panel below shows **Vesper** and an invite to visit the site |
 | **Ornaments** | Landscape gold frame at `https://www.nsfwdroid.com/newsletter/ornaments/gold-frame-landscape.png`. Star frames at `https://www.nsfwdroid.com/newsletter/stars/` (`gold-star.png`, `silver-star.png`, `bronze-star.png`, `frame-gold.png`, `frame-silver.png`, `frame-bronze.png`) |

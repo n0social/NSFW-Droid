@@ -275,7 +275,7 @@ export function renderWeeklyNewsletterHtml(opts: {
 </head>
 <body style="margin:0;padding:0;background:#14061C;">
   <div style="display:none;max-height:0;overflow:hidden;">${first ? escapeHtml(first.title) : "Weekly picks"}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#14061C;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#2E1065" style="background:#2E1065;background:linear-gradient(165deg,#14061C 0%,#2E1065 45%,#831843 100%);min-height:100%;">
     <tr>
       <td align="center" class="outer-pad" style="padding:28px 14px;">
         <table role="presentation" class="email-container" width="100%" cellpadding="0" cellspacing="0">
